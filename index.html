@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARGOMBESMix - Cawet Audio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#050505;color:#fff;padding:6px}
+.topbar{background:#1a1a1a;border:1px solid #333;border-radius:12px 12px 0 0;padding:10px;display:flex;justify-content:space-between}
+.topbar h1{margin:0;font-size:20px;line-height:1.1}.topbar h1 span{font-size:12px;color:#00e676;letter-spacing:3px}
+.screen{background:#000;border:1px solid #333;border-top:0;padding:10px}.screen canvas{width:100%;height:80px;background:#001a00;border-radius:8px}
+.fbar{display:flex;gap:5px;background:#1a1a1a;border:1px solid #333;border-top:0;padding:8px;overflow-x:auto}
+.fbar button{flex:1;min-width:90px;border:0;border-radius:8px;padding:11px 6px;font-weight:900;font-size:12px;background:#2a2a2a;color:#ccc;cursor:pointer;white-space:nowrap}
+.fbar button.active{background:#ff0066;color:#fff}
+.panel{display:none;background:#0f0f0f;border:1px solid #333;border-top:0;padding:12px}.panel.show{display:block}
+.ch-area{display:flex;gap:6px;overflow-x:auto;background:#111;border:1px solid #333;border-top:0;border-radius:0 0 12px 12px;padding:10px 8px}
+.ch{flex:1;min-width:108px;background:#222;border:1px solid #444;border-radius:10px;padding:7px;text-align:center}
+.ch.vocal{border-color:#ff0066}.ch.fx{border-color:#00e5ff}
+.ch-name{background:#00c853;color:#000;font-weight:900;padding:4px;border-radius:5px;font-size:11px}.ch.vocal .ch-name{background:#ff0066;color:#fff}.ch.fx .ch-name{background:#00e5ff;color:#000}
+input[type=range].vf{-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:26px;height:90px;accent-color:#ff0066}
+.btn{border:0;border-radius:6px;padding:7px 5px;font-weight:800;font-size:11px;cursor:pointer;width:100%;margin:2px 0;color:#fff}
+.btn-sel{background:#eee;color:#000}.btn-cue{background:#ff6d00}.btn-on{background:#00c853}.btn-off{background:#333}.btn-mute{background:#c62828}.btn-plugin{background:linear-gradient(90deg,#7b00ff,#00e5ff)}
+input[type=text],select{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:#ff0066}.row{display:flex;gap:6px}.row button{flex:1}
+.padgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.karaoke{font-size:20px;text-align:center;background:#000;padding:14px;border-radius:8px;color:#ffe600;font-weight:800}
+.ytbox{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}.ytbox iframe{width:100%;height:100%;border:0}
+.footer{text-align:center;opacity:.5;font-size:11px;margin:10px}
+.pfolder{background:#1a1a2e;border:1px solid #444;border-radius:14px;margin-top:10px;overflow:hidden}
+.pfolder-head{padding:14px;cursor:pointer;display:flex;justify-content:space-between;font-weight:900;background:#222}
+.pfolder.open .pfolder-head{background:linear-gradient(90deg,#7b00ff,#00e5ff)}
+.pfolder-body{display:none;padding:12px}.pfolder.open .pfolder-body{display:block}
+.plugin-slot{background:#222;border:1px solid #00e676;border-radius:10px;padding:10px;margin-top:8px}
+.plugin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plugin-card{background:#222;border:1px solid #444;border-radius:10px;padding:10px;text-align:center;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="topbar"><div><h1>DARGOMBESMix<br><span>Cawet Audio</span></h1><small>DIGITAL MIXING CONSOLE • 12CH</small></div><div style="text-align:right;font-size:11px">SCENE <b style="color:#00e676">A00</b><br><span id="clock">--:--:--</span></div></div>
+<div class="screen"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800"><span>📊 EQ - CH 4 VOCAL 1 • PLUGIN: EQ + Comp + Reverb + Autotune</span><span>AUX 1 REVERB</span></div><canvas id="eqCanvas" width="800" height="80"></canvas><div class="row" style="margin-top:6px"><button class="btn btn-sel" onclick="setEQ('flat')">FLAT</button><button class="btn btn-cue" onclick="setEQ('vocal')">🎤 VOCAL</button><button class="btn btn-on" onclick="setEQ('koplo')">🥁 KOPLO</button><button class="btn btn-off" onclick="setEQ('dangdut')">🎵 DANGDUT</button><button class="btn btn-mute" onclick="setEQ('rock')">🎸 ROCK</button></div></div>
+<div class="fbar">
+<button onclick="openFeature('plugin',this)" class="active">🔌 PLUGIN</button><button onclick="openFeature('vocal',this)">🎤 VOCAL</button><button onclick="openFeature('aux',this)">🎛️ AUX FX</button><button onclick="openFeature('yt',this)">▶️ YOUTUBE</button><button onclick="openFeature('kara',this)">🎤 KARAOKE</button><button onclick="openFeature('xf',this)">🎚️ X-FADER</button><button onclick="openFeature('pad',this)">🥁 SOUNDPAD</button>
+</div>
+
+<div class="panel show" id="panel-plugin">
+<h3 style="margin:0">🔌 PLUGIN - DARGOMBESMix - Cawet Audio</h3>
+<div class="row" style="margin-top:8px"><button class="btn btn-on" onclick="openAllP()">📂 Buka Semua</button><button class="btn btn-off" onclick="closeAllP()">📁 Tutup Semua</button></div>
+<label style="margin-top:10px">Pilih Channel:</label>
+<select id="pluginCh"><option>CH 4 - VOCAL 1</option><option>CH 5 - VOCAL 2</option><option>CH 1 - DECK 1</option><option>CH 3 - YOUTUBE</option><option>MASTER</option></select>
+
+<div class="pfolder open" id="pf-lib"><div class="pfolder-head" onclick="toggleP('pf-lib')"><span>📁 PLUGIN LIBRARY - 12 Plugin</span><span id="a-lib">▼</span></div><div class="pfolder-body"><div class="plugin-grid">
+<div class="plugin-card" onclick="addP(this)">🎛️<br><b>EQ Vocal</b></div><div class="plugin-card" onclick="addP(this)">📦<br><b>Compressor</b></div><div class="plugin-card" onclick="addP(this)">✨<br><b>Reverb Hall</b></div><div class="plugin-card" onclick="addP(this)">⏳<br><b>Echo Delay</b></div><div class="plugin-card" onclick="addP(this)">🎤<br><b>Autotune</b></div><div class="plugin-card" onclick="addP(this)">🌊<br><b>Chorus</b></div><div class="plugin-card" onclick="addP(this)">🚪<br><b>Noise Gate</b></div><div class="plugin-card" onclick="addP(this)">🧱<br><b>Limiter</b></div><div class="plugin-card" onclick="addP(this)">💎<br><b>Exciter</b></div><div class="plugin-card" onclick="addP(this)">🎤❌<br><b>Vocal Remover</b></div><div class="plugin-card" onclick="addP(this)">🎵<br><b>Pitch Shifter</b></div><div class="plugin-card" onclick="addP(this)">👥<br><b>Harmonizer</b></div>
+</div><p style="font-size:12px;opacity:.7">Klik plugin buat pasang! Slot di bawah langsung keisi!</p></div></div>
+
+<div class="pfolder open" id="pf-slot"><div class="pfolder-head" onclick="toggleP('pf-slot')"><span>📁 SLOT PLUGIN - CH 4 VOCAL 1</span><span id="a-slot">▼</span></div><div class="pfolder-body">
+<div class="plugin-slot"><b>SLOT 1 - EQ Vocal ● ON</b><br><small>Amount: <span>70%</span></small><input type="range" min="0" max="100" value="70"><div class="row"><button class="btn btn-on" onclick="togP(this)">✅ ON - Bypass</button><button class="btn btn-mute" onclick="this.parentElement.parentElement.remove()">🗑️ Hapus</button></div></div>
+<div class="plugin-slot"><b>SLOT 2 - Compressor ● ON</b><br><small>Amount: <span>70%</span></small><input type="range" min="0" max="100" value="70"><div class="row"><button class="btn btn-on" onclick="togP(this)">✅ ON - Bypass</button><button class="btn btn-mute" onclick="this.parentElement.parentElement.remove()">🗑️ Hapus</button></div></div>
+<div class="plugin-slot"><b>SLOT 3 - Reverb Hall ● ON</b><br><small>Amount: <span>70%</span></small><input type="range" min="0" max="100" value="70"><div class="row"><button class="btn btn-on" onclick="togP(this)">✅ ON - Bypass</button><button class="btn btn-mute" onclick="this.parentElement.parentElement.remove()">🗑️ Hapus</button></div></div>
+<div class="plugin-slot"><b>SLOT 4 - Autotune ● ON</b><br><small>Amount: <span>70%</span></small><input type="range" min="0" max="100" value="70"><div class="row"><button class="btn btn-on" onclick="togP(this)">✅ ON - Bypass</button><button class="btn btn-mute" onclick="this.parentElement.parentElement.remove()">🗑️ Hapus</button></div></div>
+<p style="font-size:12px">CH 4: EQ Vocal (ON) + Compressor (ON) + Reverb (ON) + Autotune (ON)</p>
+</div></div>
+
+<div class="pfolder" id="pf-preset"><div class="pfolder-head" onclick="toggleP('pf-preset')"><span>📁 PRESET PLUGIN</span><span id="a-preset">▶</span></div><div class="pfolder-body"><div class="row"><button class="btn btn-on" onclick="alert('Preset Vocal Studio aktif!')">🎤 Vocal Studio</button><button class="btn btn-sel" onclick="alert('Preset Vocal Live aktif!')">🎤 Vocal Live</button></div><div class="row" style="margin-top:6px"><button class="btn btn-cue" onclick="alert('Preset Koplo aktif!')">🥁 Koplo</button><button class="btn btn-mute" onclick="alert('Preset DJ aktif!')">🎧 DJ</button></div></div></div>
+</div>
+
+<div class="panel" id="panel-vocal"><h3>🎤 VOCAL KE CHANNEL</h3><div class="row"><button class="btn btn-on" onclick="toggleMic(1)">🎤 MIC 1 -> CH 4</button><button class="btn btn-cue" onclick="toggleMic(2)">🎤 MIC 2 -> CH 5</button></div><div id="micSt" style="font-size:12px;margin-top:6px">Mic: MATI. Klik MIC 1!</div><label>Vokal 1 Volume</label><input type="range" min="0" max="100" value="80"></div>
+<div class="panel" id="panel-aux"><h3>🎛️ AUX / BUS FX</h3><label>AUX 1 Reverb -> CH 7: <span>70%</span></label><input type="range" min="0" max="100" value="70"><label>AUX 2 Echo -> CH 8: <span>40%</span></label><input type="range" min="0" max="100" value="40"><label>AUX 3 Chorus -> CH 9: <span>30%</span></label><input type="range" min="0" max="100" value="30"></div>
+<div class="panel" id="panel-yt"><input type="text" id="ytUrl" placeholder="Paste link YouTube..."><div class="row"><button class="btn btn-mute" onclick="loadYT()">▶️ Load</button><button class="btn btn-sel" onclick="playYT()">▶️ Play</button><button class="btn btn-off" onclick="pauseYT()">⏸ Pause</button></div><div class="ytbox" style="margin-top:8px"><div id="ytPlayer" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.6">🎬 Video YouTube di sini...</div></div></div>
+<div class="panel" id="panel-kara"><div class="karaoke" id="karaokeText">Pilih lagu, lirik di sini... 🎤</div><div class="row" style="margin-top:8px"><button class="btn btn-sel" onclick="setKaraoke('Cinta tak harus memiliki...')">Lirik 1</button><button class="btn btn-cue" onclick="setKaraoke('DARGOMBESMix...')">Lirik 2</button><button class="btn btn-on" onclick="setKaraoke('Ayo nyanyi bareng!')">Lirik 3</button></div><label>DECK 1 (CH 1)</label><input type="file" id="f1" accept="audio/*,video/*" onchange="loadFile(1,this)"><audio id="a1" controls style="width:100%"></audio><label>DECK 2 (CH 2)</label><input type="file" id="f2" accept="audio/*,video/*" onchange="loadFile(2,this)"><audio id="a2" controls style="width:100%"></audio><label>MP4 (CH 11)</label><input type="file" accept="video/*" onchange="loadVideo(this)" style="width:100%"><video id="vid" controls style="width:100%;border-radius:8px;margin-top:6px"></video></div>
+<div class="panel" id="panel-xf"><div style="display:flex;justify-content:space-between;font-weight:800"><span>◀ DECK 1</span><span id="xfT">TENGAH 50 / 50</span><span>DECK 2 ▶</span></div><input type="range" id="crossfader" min="0" max="100" value="50" oninput="setCross(this.value)"><div class="row" style="margin-top:8px"><button class="btn btn-sel" onclick="setCrossFade(0)">◀ Deck 1</button><button class="btn btn-on" onclick="setCrossFade(50)">Tengah</button><button class="btn btn-sel" onclick="setCrossFade(100)">Deck 2 ▶</button></div></div>
+<div class="panel" id="panel-pad"><div class="padgrid"><button class="btn btn-sel" onclick="playPad('clap')">👏 Tepuk</button><button class="btn btn-cue" onclick="playPad('laugh')">😂 Ketawa</button><button class="btn btn-mute" onclick="playPad('airhorn')">📯 Airhorn</button><button class="btn btn-on" onclick="playPad('drum')">🥁 Drum Koplo</button><button class="btn btn-sel" onclick="playPad('siren')">🚨 Sirine</button><button class="btn btn-cue" onclick="playPad('wow')">😮 Wow</button><button class="btn btn-on" onclick="playPad('yeah')">🎤 Yeah</button><button class="btn btn-mute" onclick="playPad('boom')">💥 Boom</button><button class="btn btn-off" onclick="stopPad()">⏹ Stop</button></div></div>
+
+<div class="ch-area">
+<div class="ch"><div class="ch-name">CH 1 - DECK 1</div><div style="font-size:10px">🔌 EQ • Limiter • Exciter</div><input type="range" class="vf" min="0" max="100" value="85"><button class="btn btn-plugin" onclick="openFeature('plugin',document.querySelector('.fbar button'))">🔌 PLUGIN</button><button class="btn btn-sel">SEL</
