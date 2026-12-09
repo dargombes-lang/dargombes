@@ -8,179 +8,106 @@
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#0f0f1a;color:#fff;padding:16px}
 .header{text-align:center;padding:10px;background:linear-gradient(90deg,#ff0066,#7b00ff);border-radius:14px}
-.header h1{margin:0;font-size:28px;letter-spacing:1px}
-.header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.header h1{margin:0;font-size:28px} .header p{margin:4px 0 0;opacity:.9;font-size:13px}
 .top{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
 button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:#222;color:#fff}
 button.primary{background:#ff0066} button.green{background:#00c853} button.blue{background:#2962ff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:700px){.grid{grid-template-columns:1fr}}
-.card{background:#1c1c2e;border-radius:14px;padding:14px}
-.card h2{margin:0 0 10px;font-size:18px}
-.card input[type=file]{width:100%;margin-bottom:10px}
-audio{width:100%}
-label{display:block;margin:12px 0 4px;font-size:13px;opacity:.9}
-input[type=range]{width:100%}
+.card{background:#1c1c2e;border-radius:14px;padding:14px} .card h2{margin:0 0 10px;font-size:18px}
+.card input[type=file]{width:100%;margin-bottom:10px} audio{width:100%}
+label{display:block;margin:12px 0 4px;font-size:13px;opacity:.9} input[type=range]{width:100%}
 .row{display:flex;gap:8px} .row button{flex:1}
 .panel{background:#1c1c2e;border-radius:14px;padding:14px;margin-top:12px}
 .karaoke{font-size:22px;text-align:center;background:#000;padding:18px;border-radius:12px;min-height:70px;color:#ffe600}
 .footer{text-align:center;opacity:.6;font-size:12px;margin-top:14px}
+.padgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 </style>
 </head>
 <body>
-
-<div class="header">
-  <h1>DARGOMBESMix</h1>
-  <p>MIXER DIGITAL KARAOKE • DARGOMBESMix • + MP4 CLEANER</p>
-</div>
-
+<div class="header"><h1>DARGOMBESMix</h1><p>MIXER DIGITAL KARAOKE • DARGOMBESMix • + MP4 CLEANER</p></div>
 <div class="top">
-  <button class="primary" onclick="saveSet()">💾 Simpan</button>
-  <button onclick="loadSet()">📂 Load</button>
-  <button class="green" onclick="resetAll()">🔄 Reset</button>
-  <button class="blue" onclick="document.getElementById('f1').click()">🎵 MUSIK 1</button>
-  <button class="blue" onclick="document.getElementById('f2').click()">🎵 MUSIK 2</button>
+<button class="primary" onclick="saveSet()">💾 Simpan</button>
+<button onclick="loadSet()">📂 Load</button>
+<button class="green" onclick="resetAll()">🔄 Reset</button>
+<button class="blue" onclick="document.getElementById('f1').click()">🎵 MUSIK 1</button>
+<button class="blue" onclick="document.getElementById('f2').click()">🎵 MUSIK 2</button>
 </div>
-
 <div class="grid">
-  <div class="card">
-    <h2>🎧 DECK 1 - MUSIK 1</h2>
-    <input type="file" id="f1" accept="audio/*,video/*" onchange="loadFile(1,this)">
-    <audio id="a1" controls></audio>
-    <label>Volume Deck 1: <span id="v1t">100%</span></label>
-    <input type="range" min="0" max="100" value="100" oninput="setVol(1,this.value)">
-    <label>Tempo / Speed: <span id="t1t">1.00x</span></label>
-    <input type="range" min="50" max="150" value="100" oninput="setTempo(1,this.value)">
-  </div>
-  <div class="card">
-    <h2>🎧 DECK 2 - MUSIK 2</h2>
-    <input type="file" id="f2" accept="audio/*,video/*" onchange="loadFile(2,this)">
-    <audio id="a2" controls></audio>
-    <label>Volume Deck 2: <span id="v2t">100%</span></label>
-    <input type="range" min="0" max="100" value="100" oninput="setVol(2,this.value)">
-    <label>Tempo / Speed: <span id="t2t">1.00x</span></label>
-    <input type="range" min="50" max="150" value="100" oninput="setTempo(2,this.value)">
-  </div>
+<div class="card"><h2>🎧 DECK 1 - MUSIK 1</h2>
+<input type="file" id="f1" accept="audio/*,video/*" onchange="loadFile(1,this)">
+<audio id="a1" controls></audio>
+<label>Volume Deck 1: <span id="v1t">100%</span></label>
+<input type="range" min="0" max="100" value="100" oninput="setVol(1,this.value)">
+<label>Tempo / Speed: <span id="t1t">1.00x</span></label>
+<input type="range" min="50" max="150" value="100" oninput="setTempo(1,this.value)">
 </div>
-
-<div class="panel">
-  <h2>PANEL KARAOKE - DARGOMBESMix</h2>
-  <div class="karaoke" id="karaokeText">Pilih lagu, lirik akan tampil di sini... 🎤</div>
-  <label>KEY / NADA LAGU: <span id="keyT">0</span></label>
-  <input type="range" min="-6" max="6" value="0" oninput="document.getElementById('keyT').innerText=this.value">
-  <div class="row" style="margin-top:10px">
-    <button onclick="setKaraoke('Cinta tak harus memiliki...')">🎤 Lirik 1</button>
-    <button onclick="setKaraoke('DARGOMBESMix... suara kita menyatu...')">🎤 Lirik 2</button>
-    <button onclick="setKaraoke('Ayo nyanyi bareng DARGOMBESMix!')">🎤 Lirik 3</button>
-  </div>
-  <label>VOCAL GUIDE</label>
-  <input type="range" min="0" max="100" value="50">
-  <label>MIC VOLUME</label>
-  <input type="range" min="0" max="100" value="80">
-  <label>ECHO / REVERB</label>
-  <input type="range" min="0" max="100" value="30">
+<div class="card"><h2>🎧 DECK 2 - MUSIK 2</h2>
+<input type="file" id="f2" accept="audio/*,video/*" onchange="loadFile(2,this)">
+<audio id="a2" controls></audio>
+<label>Volume Deck 2: <span id="v2t">100%</span></label>
+<input type="range" min="0" max="100" value="100" oninput="setVol(2,this.value)">
+<label>Tempo / Speed: <span id="t2t">1.00x</span></label>
+<input type="range" min="50" max="150" value="100" oninput="setTempo(2,this.value)">
 </div>
-
-<div class="panel">
-  <h2>🎬 MP4 CLEANER - DARGOMBESMix</h2>
-  <p style="font-size:13px;opacity:.8">Pilih file MP4, video akan diputar tanpa suara asli, siap diisi musik karaoke.</p>
-  <input type="file" accept="video/*" onchange="loadVideo(this)" style="width:100%">
-  <video id="vid" controls style="width:100%;border-radius:12px;margin-top:10px"></video>
 </div>
-
+<div class="panel"><h2>PANEL KARAOKE - DARGOMBESMix</h2>
+<div class="karaoke" id="karaokeText">Pilih lagu, lirik akan tampil di sini... 🎤</div>
+<label>KEY / NADA LAGU: <span id="keyT">0</span></label>
+<input type="range" min="-6" max="6" value="0" oninput="document.getElementById('keyT').innerText=this.value">
+<div class="row" style="margin-top:10px">
+<button onclick="setKaraoke('Cinta tak harus memiliki...')">🎤 Lirik 1</button>
+<button onclick="setKaraoke('DARGOMBESMix... suara kita menyatu...')">🎤 Lirik 2</button>
+<button onclick="setKaraoke('Ayo nyanyi bareng DARGOMBESMix!')">🎤 Lirik 3</button>
+</div>
+<label>VOCAL GUIDE</label><input type="range" min="0" max="100" value="50">
+<label>MIC VOLUME</label><input type="range" min="0" max="100" value="80">
+<label>ECHO / REVERB</label><input type="range" min="0" max="100" value="30">
+</div>
+<div class="panel"><h2>🎬 MP4 CLEANER - DARGOMBESMix</h2>
+<p style="font-size:13px;opacity:.8">Pilih file MP4, video akan diputar tanpa suara asli, siap diisi musik karaoke.</p>
+<input type="file" accept="video/*" onchange="loadVideo(this)" style="width:100%">
+<video id="vid" controls style="width:100%;border-radius:12px;margin-top:10px"></video>
+</div>
+<div class="panel"><h2>🎚️ CROSSFADER - DARGOMBESMix</h2>
+<p style="text-align:center;font-size:13px;opacity:.8">Geser kiri = Deck 1 doang, Geser kanan = Deck 2 doang, Tengah = Dua-duanya bunyi</p>
+<div style="display:flex;justify-content:space-between;font-weight:700"><span>◀ DECK 1</span><span id="xfT">TENGAH 50 / 50</span><span>DECK 2 ▶</span></div>
+<input type="range" id="crossfader" min="0" max="100" value="50" oninput="setCross(this.value)">
+<div class="row" style="margin-top:10px">
+<button onclick="setCrossFade(0)">◀ Deck 1 Saja</button>
+<button class="green" onclick="setCrossFade(50)">⏺ Tengah</button>
+<button onclick="setCrossFade(100)">Deck 2 Saja ▶</button>
+</div>
+</div>
+<div class="panel"><h2>🥁 SOUNDPAD - DARGOMBESMix</h2>
+<div class="padgrid">
+<button onclick="playPad('clap')">👏 Tepuk</button>
+<button onclick="playPad('laugh')">😂 Ketawa</button>
+<button onclick="playPad('airhorn')">📯 Airhorn</button>
+<button onclick="playPad('drum')">🥁 Drum Koplo</button>
+<button onclick="playPad('siren')">🚨 Sirine</button>
+<button onclick="playPad('wow')">😮 Wow!</button>
+<button onclick="playPad('yeah')">🎤 Yeah!</button>
+<button onclick="playPad('boom')">💥 Boom</button>
+<button style="background:#ff0066" onclick="stopPad()">⏹ Stop Pad</button>
+</div>
+<p style="font-size:12px;opacity:.7;text-align:center;margin-top:10px">Soundpad pake suara dari HP, nggak perlu file. Klik aja langsung bunyi.</p>
+</div>
 <div class="footer">DARGOMBESMix © 2026 - Dibuat untuk Karaoke & Mixing</div>
-
 <script>
-function loadFile(n,el){
-  let f=el.files[0]; if(!f) return;
-  let url=URL.createObjectURL(f);
-  document.getElementById('a'+n).src=url;
-  document.getElementById('a'+n).play();
-}
-function setVol(n,v){
-  document.getElementById('a'+n).volume=v/100;
-  document.getElementById('v'+n+'t').innerText=v+'%';
-}
-function setTempo(n,v){
-  document.getElementById('a'+n).playbackRate=v/100;
-  document.getElementById('t'+n+'t').innerText=(v/100).toFixed(2)+'x';
-}
-function setKaraoke(t){ document.getElementById('karaokeText').innerText=t; }
-function loadVideo(el){
-  let f=el.files[0]; if(!f) return;
-  let v=document.getElementById('vid');
-  v.src=URL.createObjectURL(f); v.muted=true; v.play();
-}
-function saveSet(){ localStorage.setItem('dargombesmix','tersimpan'); alert('Set DARGOMBESMix tersimpan!'); }
-function loadSet(){ alert('Set DARGOMBESMix dimuat!'); }
-function resetAll(){ location.reload(); }
+function loadFile(n,el){let f=el.files[0];if(!f)return;let url=URL.createObjectURL(f);document.getElementById('a'+n).src=url;document.getElementById('a'+n).play();}
+function setVol(n,v){document.getElementById('a'+n).volume=v/100;document.getElementById('v'+n+'t').innerText=v+'%';}
+function setTempo(n,v){document.getElementById('a'+n).playbackRate=v/100;document.getElementById('t'+n+'t').innerText=(v/100).toFixed(2)+'x';}
+function setKaraoke(t){document.getElementById('karaokeText').innerText=t;}
+function loadVideo(el){let f=el.files[0];if(!f)return;let v=document.getElementById('vid');v.src=URL.createObjectURL(f);v.muted=true;v.play();}
+function saveSet(){localStorage.setItem('dargombesmix','tersimpan');alert('Set DARGOMBESMix tersimpan!');}
+function loadSet(){alert('Set DARGOMBESMix dimuat!');}
+function resetAll(){location.reload();}
+function setCross(v){v=parseInt(v);let a1=document.getElementById('a1');let a2=document.getElementById('a2');let vol1=1,vol2=1;if(v<50){vol1=1;vol2=v/50;}else if(v>50){vol2=1;vol1=(100-v)/50;}if(a1)a1.volume=vol1;if(a2)a2.volume=vol2;document.getElementById('xfT').innerText='DECK1 '+Math.round(vol1*100)+'% / DECK2 '+Math.round(vol2*100)+'%';}
+function setCrossFade(v){document.getElementById('crossfader').value=v;setCross(v);}
+let audioCtx=null;
+function playPad(type){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator();let g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);let now=audioCtx.currentTime;if(type=='clap'){o.frequency.setValueAtTime(1000,now);o.type='square';g.gain.setValueAtTime(0.2,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.15);}if(type=='laugh'){o.frequency.setValueAtTime(600,now);o.type='sawtooth';g.gain.setValueAtTime(0.15,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.4);}if(type=='airhorn'){o.frequency.setValueAtTime(440,now);o.type='sawtooth';g.gain.setValueAtTime(0.25,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.6);}if(type=='drum'){o.frequency.setValueAtTime(120,now);o.frequency.exponentialRampToValueAtTime(40,now+0.2);o.type='sine';g.gain.setValueAtTime(0.5,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.3);}if(type=='siren'){o.frequency.setValueAtTime(400,now);o.frequency.linearRampToValueAtTime(900,now+0.5);o.type='sine';g.gain.setValueAtTime(0.2,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.6);}if(type=='wow'){o.frequency.setValueAtTime(300,now);o.frequency.linearRampToValueAtTime(800,now+0.3);o.type='triangle';g.gain.setValueAtTime(0.25,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.4);}if(type=='yeah'){o.frequency.setValueAtTime(500,now);o.type='square';g.gain.setValueAtTime(0.15,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.25);}if(type=='boom'){o.frequency.setValueAtTime(80,now);o.type='sine';g.gain.setValueAtTime(0.6,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.5);}o.start(now);o.stop(now+0.7);}catch(e){alert('Soundpad DARGOMBESMix aktif!');}}
+function stopPad(){if(audioCtx)audioCtx.close();audioCtx=null;}
 </script>
 </body>
 </html>
-<!-- CROSSFADER DARGOMBESMix -->
-<div class="panel">
-  <h2>🎚️ CROSSFADER - DARGOMBESMix</h2>
-  <p style="text-align:center;font-size:13px;opacity:.8">Geser kiri = Deck 1 doang, Geser kanan = Deck 2 doang, Tengah = Dua-duanya bunyi</p>
-  <div style="display:flex;justify-content:space-between;font-weight:700"><span>◀ DECK 1</span><span id="xfT">TENGAH 50 / 50</span><span>DECK 2 ▶</span></div>
-  <input type="range" id="crossfader" min="0" max="100" value="50" oninput="setCross(this.value)">
-  <div class="row" style="margin-top:10px">
-    <button onclick="setCrossFade(0)">◀ Deck 1 Saja</button>
-    <button class="green" onclick="setCrossFade(50)">⏺ Tengah</button>
-    <button onclick="setCrossFade(100)">Deck 2 Saja ▶</button>
-  </div>
-</div>
-
-<!-- SOUNDPAD DARGOMBESMix -->
-<div class="panel">
-  <h2>🥁 SOUNDPAD - DARGOMBESMix</h2>
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-    <button onclick="playPad('clap')">👏 Tepuk</button>
-    <button onclick="playPad('laugh')">😂 Ketawa</button>
-    <button onclick="playPad('airhorn')">📯 Airhorn</button>
-    <button onclick="playPad('drum')">🥁 Drum Koplo</button>
-    <button onclick="playPad('siren')">🚨 Sirine</button>
-    <button onclick="playPad('wow')">😮 Wow!</button>
-    <button onclick="playPad('yeah')">🎤 Yeah!</button>
-    <button onclick="playPad('boom')">💥 Boom</button>
-    <button style="background:#ff0066" onclick="stopPad()">⏹ Stop Pad</button>
-  </div>
-  <p style="font-size:12px;opacity:.7;text-align:center;margin-top:10px">Soundpad pake suara dari HP, nggak perlu file. Klik aja langsung bunyi.</p>
-</div>
-// CROSSFADER
-function setCross(v){
-  v = parseInt(v);
-  let a1 = document.getElementById('a1');
-  let a2 = document.getElementById('a2');
-  let vol1 = 1, vol2 = 1;
-  if(v < 50){ vol1 = 1; vol2 = v/50; }
-  else if(v > 50){ vol2 = 1; vol1 = (100-v)/50; }
-  if(a1) a1.volume = vol1;
-  if(a2) a2.volume = vol2;
-  document.getElementById('xfT').innerText = 'DECK1 '+Math.round(vol1*100)+'% / DECK2 '+Math.round(vol2*100)+'%';
-}
-function setCrossFade(v){
-  document.getElementById('crossfader').value = v;
-  setCross(v);
-}
-
-// SOUNDPAD - Pake Web Audio, Tanpa File
-let audioCtx = null;
-function playPad(type){
-  try{
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    let o = audioCtx.createOscillator();
-    let g = audioCtx.createGain();
-    o.connect(g); g.connect(audioCtx.destination);
-    let now = audioCtx.currentTime;
-    if(type=='clap'){ o.frequency.setValueAtTime(1000,now); o.type='square'; g.gain.setValueAtTime(0.2,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.15); }
-    if(type=='laugh'){ o.frequency.setValueAtTime(600,now); o.type='sawtooth'; g.gain.setValueAtTime(0.15,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.4); }
-    if(type=='airhorn'){ o.frequency.setValueAtTime(440,now); o.type='sawtooth'; g.gain.setValueAtTime(0.25,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.6); }
-    if(type=='drum'){ o.frequency.setValueAtTime(120,now); o.frequency.exponentialRampToValueAtTime(40,now+0.2); o.type='sine'; g.gain.setValueAtTime(0.5,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.3); }
-    if(type=='siren'){ o.frequency.setValueAtTime(400,now); o.frequency.linearRampToValueAtTime(900,now+0.5); o.type='sine'; g.gain.setValueAtTime(0.2,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.6); }
-    if(type=='wow'){ o.frequency.setValueAtTime(300,now); o.frequency.linearRampToValueAtTime(800,now+0.3); o.type='triangle'; g.gain.setValueAtTime(0.25,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.4); }
-    if(type=='yeah'){ o.frequency.setValueAtTime(500,now); o.type='square'; g.gain.setValueAtTime(0.15,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.25); }
-    if(type=='boom'){ o.frequency.setValueAtTime(80,now); o.type='sine'; g.gain.setValueAtTime(0.6,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.5); }
-    o.start(now); o.stop(now+0.7);
-  }catch(e){ alert('Soundpad DARGOMBESMix aktif!'); }
-}
-function stopPad(){ if(audioCtx) audioCtx.close(); audioCtx=null; }
