@@ -117,3 +117,70 @@ function resetAll(){ location.reload(); }
 </script>
 </body>
 </html>
+<!-- CROSSFADER DARGOMBESMix -->
+<div class="panel">
+  <h2>🎚️ CROSSFADER - DARGOMBESMix</h2>
+  <p style="text-align:center;font-size:13px;opacity:.8">Geser kiri = Deck 1 doang, Geser kanan = Deck 2 doang, Tengah = Dua-duanya bunyi</p>
+  <div style="display:flex;justify-content:space-between;font-weight:700"><span>◀ DECK 1</span><span id="xfT">TENGAH 50 / 50</span><span>DECK 2 ▶</span></div>
+  <input type="range" id="crossfader" min="0" max="100" value="50" oninput="setCross(this.value)">
+  <div class="row" style="margin-top:10px">
+    <button onclick="setCrossFade(0)">◀ Deck 1 Saja</button>
+    <button class="green" onclick="setCrossFade(50)">⏺ Tengah</button>
+    <button onclick="setCrossFade(100)">Deck 2 Saja ▶</button>
+  </div>
+</div>
+
+<!-- SOUNDPAD DARGOMBESMix -->
+<div class="panel">
+  <h2>🥁 SOUNDPAD - DARGOMBESMix</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+    <button onclick="playPad('clap')">👏 Tepuk</button>
+    <button onclick="playPad('laugh')">😂 Ketawa</button>
+    <button onclick="playPad('airhorn')">📯 Airhorn</button>
+    <button onclick="playPad('drum')">🥁 Drum Koplo</button>
+    <button onclick="playPad('siren')">🚨 Sirine</button>
+    <button onclick="playPad('wow')">😮 Wow!</button>
+    <button onclick="playPad('yeah')">🎤 Yeah!</button>
+    <button onclick="playPad('boom')">💥 Boom</button>
+    <button style="background:#ff0066" onclick="stopPad()">⏹ Stop Pad</button>
+  </div>
+  <p style="font-size:12px;opacity:.7;text-align:center;margin-top:10px">Soundpad pake suara dari HP, nggak perlu file. Klik aja langsung bunyi.</p>
+</div>
+// CROSSFADER
+function setCross(v){
+  v = parseInt(v);
+  let a1 = document.getElementById('a1');
+  let a2 = document.getElementById('a2');
+  let vol1 = 1, vol2 = 1;
+  if(v < 50){ vol1 = 1; vol2 = v/50; }
+  else if(v > 50){ vol2 = 1; vol1 = (100-v)/50; }
+  if(a1) a1.volume = vol1;
+  if(a2) a2.volume = vol2;
+  document.getElementById('xfT').innerText = 'DECK1 '+Math.round(vol1*100)+'% / DECK2 '+Math.round(vol2*100)+'%';
+}
+function setCrossFade(v){
+  document.getElementById('crossfader').value = v;
+  setCross(v);
+}
+
+// SOUNDPAD - Pake Web Audio, Tanpa File
+let audioCtx = null;
+function playPad(type){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    let o = audioCtx.createOscillator();
+    let g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    let now = audioCtx.currentTime;
+    if(type=='clap'){ o.frequency.setValueAtTime(1000,now); o.type='square'; g.gain.setValueAtTime(0.2,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.15); }
+    if(type=='laugh'){ o.frequency.setValueAtTime(600,now); o.type='sawtooth'; g.gain.setValueAtTime(0.15,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.4); }
+    if(type=='airhorn'){ o.frequency.setValueAtTime(440,now); o.type='sawtooth'; g.gain.setValueAtTime(0.25,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.6); }
+    if(type=='drum'){ o.frequency.setValueAtTime(120,now); o.frequency.exponentialRampToValueAtTime(40,now+0.2); o.type='sine'; g.gain.setValueAtTime(0.5,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.3); }
+    if(type=='siren'){ o.frequency.setValueAtTime(400,now); o.frequency.linearRampToValueAtTime(900,now+0.5); o.type='sine'; g.gain.setValueAtTime(0.2,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.6); }
+    if(type=='wow'){ o.frequency.setValueAtTime(300,now); o.frequency.linearRampToValueAtTime(800,now+0.3); o.type='triangle'; g.gain.setValueAtTime(0.25,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.4); }
+    if(type=='yeah'){ o.frequency.setValueAtTime(500,now); o.type='square'; g.gain.setValueAtTime(0.15,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.25); }
+    if(type=='boom'){ o.frequency.setValueAtTime(80,now); o.type='sine'; g.gain.setValueAtTime(0.6,now); g.gain.exponentialRampToValueAtTime(0.01,now+0.5); }
+    o.start(now); o.stop(now+0.7);
+  }catch(e){ alert('Soundpad DARGOMBESMix aktif!'); }
+}
+function stopPad(){ if(audioCtx) audioCtx.close(); audioCtx=null; }
