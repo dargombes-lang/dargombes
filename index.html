@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARGOMBESMix DM3 - Yamaha Style</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#0a0a0a;color:#fff;padding:8px}
+.dm3-top{background:#111;border:1px solid #333;border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.dm3-top h1{margin:0;font-size:26px;letter-spacing:2px}.dm3-top h1 span{color:#ff0066}
+.scene{background:#000;border:1px solid #444;border-radius:8px;padding:6px 12px;font-size:12px;text-align:center}.scene b{color:#00e676;font-size:16px}
+.eq-screen{background:#000;border:2px solid #333;border-radius:10px;padding:8px;margin-top:8px}
+.eq-screen canvas{width:100%;height:110px;background:#001a00;border-radius:8px}
+.ch-wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.ch{flex:1;min-width:105px;background:linear-gradient(to bottom,#2a2a2a,#171717);border:1px solid #333;border-radius:12px;padding:8px;text-align:center;position:relative}
+.ch.sel{border:2px solid #ffcc00;box-shadow:0 0 15px #ffcc00}
+.ch-name{background:#00c853;color:#000;font-weight:900;padding:4px;border-radius:6px;font-size:12px}
+.ch.sel .ch-name{background:#ffcc00}
+.meter{display:flex;gap:2px;justify-content:center;height:70px;margin:8px 0;align-items:flex-end}
+.meter i{display:block;width:10px;border-radius:2px;background:#222}
+.meter i.on-g{background:#00e676;box-shadow:0 0 6px #00e676}.meter i.on-y{background:#ffcc00;box-shadow:0 0 6px #ffcc00}.meter i.on-r{background:#ff1744;box-shadow:0 0 6px #ff1744}
+.knob{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#555,#111);border:2px solid #777;margin:6px auto;position:relative}.knob:after{content:'';position:absolute;top:3px;left:50%;width:3px;height:12px;background:#fff;border-radius:2px}
+input[type=range].vf{-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:30px;height:130px;accent-color:#ff0066;margin:6px 0}
+.btn{border:0;border-radius:6px;padding:6px 4px;font-weight:800;font-size:11px;cursor:pointer;width:100%;margin:2px 0;color:#fff}
+.btn-sel{background:#eee;color:#000}.btn-cue{background:#ff6d00}.btn-on{background:#00c853}.btn-off{background:#333}.btn-mute{background:#c62828}
+.folder{background:#161616;border:1px solid #333;border-radius:12px;margin-top:8px;overflow:hidden}
+.folder-head{padding:12px;cursor:pointer;display:flex;justify-content:space-between;font-weight:900;background:#222}
+.folder-body{display:none;padding:12px}.folder.open .folder-body{display:block}.folder.open .folder-head{background:linear-gradient(90deg,#ff0066,#7b00ff)}
+input[type=text],select{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:#ff0066}
+.row{display:flex;gap:6px}.row button{flex:1}
+.padgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:11px;overflow:auto;display:block}th,td{border:1px solid #444;padding:6px;text-align:center}th{background:#ff0066}td:first-child{text-align:left;background:#2a2a3f}
+.karaoke{font-size:20px;text-align:center;background:#000;padding:16px;border-radius:10px;color:#ffe600;font-weight:800}
+.ytbox{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}.ytbox iframe{width:100%;height:100%;border:0}
+.footer{text-align:center;opacity:.5;font-size:11px;margin:12px}
+</style>
+</head>
+<body>
+<div class="dm3-top">
+<div><h1>DARGOMBES<span>Mix</span> DM3</h1><small style="opacity:.7">DIGITAL MIXING CONSOLE • YAMAHA DM3 STYLE • 16CH</small></div>
+<div class="scene">SCENE<br><b>A00 Initial Data</b><br>DARGOMBESMix</div>
+<div class="scene">CLOCK<br><b id="clock">00:00:00</b><br><span style="color:#00e5ff">48kHz / 24bit</span></div>
+<div class="scene">MASTER<br><b style="color:#ff1744">0.00 dB</b><br>STEREO L/R</div>
+</div>
+
+<div class="eq-screen">
+<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>📊 EQ - CH <span id="selCh">1</span> • DARGOMBESMix DM3</span><span>DYN 1: COMP • THRESH -26 • RATIO 2.5:1</span><span>HPF: 80Hz</span></div>
+<canvas id="eqCanvas" width="800" height="110"></canvas>
+<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn btn-sel" onclick="setEQ('flat')">FLAT</button><button class="btn btn-cue" onclick="setEQ('vocal')">🎤 VOCAL</button><button class="btn btn-on" onclick="setEQ('koplo')">🥁 KOPLO</button><button class="btn btn-off" onclick="setEQ('dangdut')">🎵 DANGDUT</button><button class="btn btn-mute" onclick="setEQ('rock')">🎸 ROCK</button></div>
+</div>
+
+<div class="ch-wrap" id="chWrap"></div>
+
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+<button class="btn btn-sel" onclick="saveSet()">💾 STORE SCENE</button>
+<button class="btn btn-cue" onclick="loadSet()">📂 RECALL SCENE</button>
+<button class="btn btn-on" onclick="resetAll()">🔄 RESET</button>
+<button class="btn btn-off" onclick="openAll()">📂 Buka Semua Folder</button>
+<button class="btn btn-mute" onclick="closeAll()">📁 Tutup Semua</button>
+</div>
+
+<!-- FOLDER YOUTUBE -->
+<div class="folder" id="f-yt"><div class="folder-head" onclick="toggleFolder('f-yt')"><span>📁 ▶️ YOUTUBE - Deck 3</span><span>▶</span></div><div class="folder-body">
+<input type="text" id="ytUrl" placeholder="Paste link YouTube...">
+<div class="row"><button class="btn btn-mute" onclick="loadYT()">▶️ Load</button><button class="btn btn-sel" onclick="playYT()">▶️ Play</button><button class="btn btn-off" onclick="pauseYT()">⏸ Pause</button></div>
+<div class="ytbox" style="margin-top:8px"><div id="ytPlayer" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.6">🎬 Video YouTube di sini...</div></div>
+<label>Volume YouTube: <span id="ytVolT">100%</span></label><input type="range" min="0" max="100" value="100" oninput="setYTVol(this.value)">
+</div></div>
+
+<!-- FOLDER MIX BUS -->
+<div class="folder" id="f-mix"><div class="folder-head" onclick="toggleFolder('f-mix')"><span>📁 🎚️ MIX 1-6 + MATRIX 1-2 - DM3 BUS</span><span>▶</span></div><div class="folder-body">
+<div class="row"><button class="btn btn-sel">MIX 1<br>-5.4</button><button class="btn btn-sel">MIX 2<br>-11.5</button><button class="btn btn-sel">MIX 3<br>-20.2</button><button class="btn btn-sel">MIX 4<br>-30.6</button><button class="btn btn-sel">MIX 5<br>-10.0</button><button class="btn btn-sel">MIX 6<br>-5.0</button></div>
+<div class="row" style="margin-top:6px"><button class="btn btn-cue">MATRIX 1<br>0.00</button><button class="btn btn-cue">MATRIX 2<br>0.00</button><button class="btn btn-on">ST MAIN<br>0.00</button></div>
+</div></div>
+
+<!-- FOLDER ASIO -->
+<div class="folder" id="f-asio"><div class="folder-head" onclick="toggleFolder('f-asio')"><span>📁 🎛️ ROUTING ASIO</span><span>▶</span></div><div class="folder-body">
+<label>ASIO IN</label><select onchange="setAsio('IN',this.value)"><option>Mic HP / Laptop</option><option>Focusrite USB ASIO</option><option>Behringer UMC22 ASIO</option><option>Steinberg UR22 ASIO</option></select>
+<label>ASIO OUT</label><select onchange="setAsio('OUT',this.value)"><option>Speaker HP</option><option>Headphone Monitor</option><option>Focusrite ASIO Out</option><option>PA System</option></select>
+<label>BUFFER</label><select onchange="setAsio('BUFFER',this.value)"><option>64 - 1.5ms</option><option selected>128 - 3ms</option><option>256 - 6ms</option><option>512 - 12ms</option></select>
+<div id="asioStatus" style="background:#00c853;padding:10px;border-radius:8px;font-weight:800;text-align:center;margin-top:8px">✅ ASIO AKTIF - 48kHz / 128 / 3ms</div>
+</div></div>
+
+<!-- FOLDER MATRIX -->
+<div class="folder" id="f-matrix"><div class="folder-head" onclick="toggleFolder('f-matrix')"><span>📁 🔀 MATRIX ROUTING 8 IN / 8 OUT</span><span>▶</span></div><div class="folder-body">
+<table id="routeTable"><tr><th>IN \ OUT</th><th>OUT1 MASTER</th><th>OUT2 MONITOR</th><th>OUT3 LIVE</th><th>OUT4 REKAM</th><th>OUT5 STREAM</th><th>OUT6 HEADPHONE</th><th>OUT7 PA</th><th>OUT8 AUX</th></tr></table>
+<div class="row" style="margin-top:8px"><button class="btn btn-on" onclick="routePreset('live')">LIVE</button><button class="btn btn-sel" onclick="routePreset('rekam')">REKAM</button><button class="btn btn-cue" onclick="routePreset('studio')">STUDIO</button><button class="btn btn-off" onclick="routePreset('all')">SEMUA</button></div>
+<p id="routeInfo" style="font-size:12px">Status: ...</p>
+</div></div>
+
+<!-- FOLDER KARAOKE -->
+<div class="folder" id="f-kara"><div class="folder-head" onclick="toggleFolder('f-kara')"><span>📁 🎤 KARAOKE + DECK FILE</span><span>▶</span></div><div class="folder-body">
+<div class="karaoke" id="karaokeText">Pilih lagu, lirik di sini... 🎤</div>
+<div class="row" style="margin-top:8px"><button class="btn btn-sel" onclick="setKaraoke('Cinta tak harus memiliki...')">Lirik 1</button><button class="btn btn-cue" onclick="setKaraoke('DARGOMBESMix... suara kita menyatu...')">Lirik 2</button><button class="btn btn-on" onclick="setKaraoke('Ayo nyanyi bareng DARGOMBESMix!')">Lirik 3</button></div>
+<label>DECK 1 - FILE HP</label><input type="file" id="f1" accept="audio/*,video/*" onchange="loadFile(1,this)"><audio id="a1" controls style="width:100%"></audio>
+<label>DECK 2 - FILE HP</label><input type="file" id="f2" accept="audio/*,video/*" onchange="loadFile(2,this)"><audio id="a2" controls style="width:100%"></audio>
+<label>MIC VOLUME</label><input type="range" min="0" max="100" value="80"><label>ECHO</label><input type="range" min="0" max="100" value="30">
+</div></div>
+
+<!-- FOLDER MP4 + CROSSFADER + SOUNDPAD -->
+<div class="folder" id="f-mp4"><div class="folder-head" onclick="toggleFolder('f-mp4')"><span>📁 🎬 MP4 CLEANER + 🎚️ CROSSFADER + 🥁 SOUNDPAD</span><span>▶</span></div><div class="folder-body">
+<label>MP4 CLEANER</label><input type="file" accept="video/*" onchange="loadVideo(this)" style="width:100%"><video id="vid" controls style="width:100%;border-radius:8px;margin-top:6px"></video>
+<label style="margin-top:12px">CROSSFADER: <span id="xfT">TENGAH 50 / 50</span></label><input type="range" id="crossfader" min="0" max="100" value="50" oninput="setCross(this.value)">
+<div class="row" style="margin-top:6px"><button class="btn btn-sel" onclick="setCrossFade(0)">◀ Deck1</button><button class="btn btn-on" onclick="setCrossFade(50)">Tengah</button><button class="btn btn-sel" onclick="setCrossFade(100)">Deck2 ▶</button></div>
+<label style="margin-top:12px">SOUNDPAD</label><div class="padgrid"><button class="btn btn-sel" onclick="playPad('clap')">👏 Tepuk</button><button class="btn btn-cue" onclick="playPad('laugh')">😂 Ketawa</button><button class="btn btn-mute" onclick="playPad('airhorn')">📯 Airhorn</button><button class="btn btn-on" onclick="playPad('drum')">🥁 Drum Koplo</button><button class="btn btn-sel" onclick="playPad('siren')">🚨 Sirine</button><button class="btn btn-cue" onclick="playPad('wow')">😮 Wow</button><button class="btn btn-on" onclick="playPad('yeah')">🎤 Yeah</button><button class="btn btn-mute" onclick="playPad('boom')">💥 Boom</button><button class="btn btn-off" onclick="stopPad()">⏹ Stop</button></div>
+</div></div>
+
+<div class="footer">DARGOMBESMix DM3 © 2026 - Yamaha DM3 Style • Made for DARGOMBESMix</div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+setInterval(function(){document.getElementById('clock').innerText=new Date().toLocaleTimeString('id-ID');},1000);
+let eqMode='flat';
+function drawEQ(){let c=document.getElementById('eqCanvas');let x=c.getContext('2d');x.clearRect(0,0,800,110);x.strokeStyle='#333';for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,i*15);x.lineTo(800,i*15);x.stroke();}x.strokeStyle='#00e676';x.lineWidth=3;x.beginPath();x.moveTo(0,55);let pts={flat:[55,55,55,55,55,55],vocal:[70,45,30,35,50,60],koplo:[20,35,60,40,30,20],dangdut:[25,50,35,45,30,25],rock:[30,40,55,45,35,25]};let p=pts[eqMode]||pts.flat;for(let i=0;i<6;i++){x.lineTo(i*160,p[i]);}x.stroke();x.fillStyle='#ffcc00';for(let i=0;i<6;i++){x.beginPath();x.arc(i*160,p[i],6,0,7);x.fill();}x.fillStyle='#fff';x.font='12px Arial';x.fillText('HPF',10,100);x.fillText('L',140,100);x.fillText('LM',300,100);x.fillText('HM',460,100);x.fillText('H',620,100);x.fillText('DYN',720,100);}
+function setEQ(m){eqMode=m;drawEQ();}
+drawEQ();
+let chNames=['CH 1','CH 2','CH 3','CH 4','CH 5','CH 6','CH 7','CH 8'];
+let chVals=[10,4.45,0.05,-5.4,-11.5,-20.2,-30.6,-40];
+let sel=0;
+let wrap=document.getElementById('chWrap');
+chNames.forEach(function(n,i){
+  let d=document.createElement('div');d.className='ch'+(i==0?' sel':'');d.id='ch'+i;
+  d.innerHTML='<div class="ch-name">'+n+'</div><div style="font-size:11px;margin-top:4px">'+chVals[i].toFixed(2)+' dB</div><div class="meter" id="meter'+i+'"></div><div style="font-size:10px">GAIN</div><div class="knob"></div><div style="font-size:10px">PAN C</div><div class="knob" style="width:30px;height:30px"></div><input type="range" class="vf" min="0" max="100" value="'+(100+(chVals[i]*1.5))+'" oninput="setChVol('+i+',this.value)"><div style="font-size:11px;font-weight:800" id="chVal'+i+'">'+chVals[i].toFixed(2)+'</div><button class="btn btn-sel" onclick="selectCh('+i+')">SEL</button><button class="btn btn-cue" onclick="cueCh('+i+',this)">CUE</button><button class="btn btn-on" id="onBtn'+i+'" onclick="toggleOn('+i+',this)">ON</button>';
+  wrap.appendChild(d);
+  let m=document.getElementById('meter'+i);for(let k=0;k<8;k++){let em=document.createElement('i');em.style.height=(8+k*4)+'px';m.appendChild(em);}
+});
+function animateMeters(){for(let i=0;i<8;i++){let m=document.getElementById('meter'+i);if(!m)continue;let bars=m.querySelectorAll('i');let lvl=Math.floor(Math.random()*8);bars.forEach(function(b,idx){b.className='';if(idx<lvl){if(idx<4)b.classList.add('on-g');else if(idx<6)b.classList.add('on-y');else b.classList.add('on-r');}});} }
+setInterval(animateMeters,250);
+function selectCh(i){sel=i;document.getElementById('selCh').innerText=i+1;document.querySelectorAll('.ch').forEach(function(c){c.classList.remove('sel');});document.getElementById('ch'+i).classList.add('sel');drawEQ();}
+function cueCh(i,btn){btn.style.background=btn.style.background=='rgb(255, 204, 0)'?'#ff6d00':'#ffcc00';}
+function toggleOn(i,btn){if(btn.innerText=='ON'){btn.innerText='OFF';btn.className='btn btn-off';}else{btn.innerText='ON';btn.className='btn btn-on';}}
+function setChVol(i,v){document.getElementById('chVal'+i).innerText=((v-70)/2).toFixed(2);}
+function toggleFolder(id){let el=document.getElementById(id);el.classList.toggle('open');el.querySelector('.folder-head span:last-child').innerText=el.classList.contains('open')?'▼':'▶';}
+function openAll(){document.querySelectorAll('.folder').forEach(function(f){f.classList.add('open');f.querySelector('.folder-head span:last-child').innerText='▼';});}
+function closeAll(){document.querySelectorAll('.folder').forEach(function(f){f.classList.remove('open');f.querySelector('.folder-head span:last-child').innerText='▶';});}
+let ytPlayer=null,ytId='';
+function getYTId(u){let m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:'';}
+function onYouTubeIframeAPIReady(){}
+function loadYT(){let url=document.getElementById('ytUrl').value;ytId=getYTId(url);if(!ytId){alert('Link YouTube nggak ketemu!');return;}document.getElementById('ytPlayer').innerHTML='';ytPlayer=new YT.Player('ytPlayer',{videoId:ytId,playerVars:{playsinline:1},events:{onReady:function(e){e.target.playVideo();}}});}
+function playYT(){if(ytPlayer)ytPlayer.playVideo();}
+function pauseYT(){if(ytPlayer)ytPlayer.pauseVideo();}
+function setYTVol(v){if(ytPlayer)ytPlayer.setVolume(parseInt(v));document.getElementById('ytVolT').innerText=v+'%';}
+function loadFile(n,el){let f=el.files[0];if(!f)return;let u=URL.createObjectURL(f);document.getElementById('a'+n).src=u;document.getElementById('a'+n).play();}
+function setKaraoke(t){document.getElementById('karaokeText').innerText=t;}
+function loadVideo(el){let f=el.files[0];if(!f)return;let v=document.getElementById('vid');v.src=URL.createObjectURL(f);v.muted=true;v.play();}
+function saveSet(){alert('SCENE DARGOMBESMix DM3 tersimpan!');}
+function loadSet(){alert('SCENE DARGOMBESMix DM3 dimuat!');}
+function resetAll(){location.reload();}
+function setCross(v){v=parseInt(v);let a1=document.getElementById('a1');let a2=document.getElementById('a2');let v1=1,v2=1;if(v<50){v1=1;v2=v/50;}else if(v>50){v2=1;v1=(100-v)/50;}if(a1)a1.volume=v1;if(a2)a2.volume=v2;document.getElementById('xfT').innerText='DECK1 '+Math.round(v1*100)+'% / DECK2 '+Math.round(v2*100)+'%';}
+function setCrossFade(v){document.getElementById('crossfader').value=v;setCross(v);}
+let AC=null;
+function playPad(t){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator();let g=AC.createGain();o.connect(g);g.connect(AC.destination);let n=AC.currentTime;if(t=='clap'){o.frequency.setValueAtTime(1000,n);o.type='square';g.gain.setValueAtTime(0.2,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.15);}if(t=='laugh'){o.frequency.setValueAtTime(600,n);o.type='sawtooth';g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.4);}if(t=='airhorn'){o.frequency.setValueAtTime(440,n);o.type='sawtooth';g.gain.setValueAtTime(0.25,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.6);}if(t=='drum'){o.frequency.setValueAtTime(120,n);o.frequency.exponentialRampToValueAtTime(40,n+0.2);o.type='sine';g.gain.setValueAtTime(0.5,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.3);}if(t=='siren'){o.frequency.setValueAtTime(400,n);o.frequency.linearRampToValueAtTime(900,n+0.5);o.type='sine';g.gain.setValueAtTime(0.2,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.6);}if(t=='wow'){o.frequency.setValueAtTime(300,n);o.frequency.linearRampToValueAtTime(800,n+0.3);o.type='triangle';g.gain.setValueAtTime(0.25,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.4);}if(t=='yeah'){o.frequency.setValueAtTime(500,n);o.type='square';g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.25);}if(t=='boom'){o.frequency.setValueAtTime(80,n);o.type='sine';g.gain.setValueAtTime(0.6,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.5);}o.start(n);o.stop(n+0.7);}catch(e){}}
+function stopPad(){if(AC)AC.close();AC=null;}
+function setAsio(type,val){let st=document.getElementById('asioStatus');st.innerText='✅ ASIO AKTIF - '+type+' : '+val;}
+let ins=['IN 1 - DECK 1','IN 2 - DECK 2','IN 3 - YOUTUBE','IN 4 - MIC','IN 5 - SOUNDPAD','IN 6 - MP4','IN 7 - AUX 1','IN 8 - AUX 2'];
+let tbl=document.getElementById('routeTable');
+ins.forEach(function(name,i){let tr=document.createElement('tr');let td0=document.createElement('td');td0.innerText=name;tr.appendChild(td0);for(let o=0;o<8;o++){let td=document.createElement('td');let cb=document.createElement('input');cb.type='checkbox';cb.checked=(o==0);cb.onchange=function(){updateRoute();};td.appendChild(cb);tr.appendChild(td);}tbl.appendChild(tr);});
+function updateRoute(){let active=[];let rows=tbl.querySelectorAll('tr');rows.forEach(function(r,idx){if(idx==0)return;let checks=r.querySelectorAll('input');let outs=[];checks.forEach(function(c,oi){if(c.checked)outs.push('OUT '+(oi+1));});if(outs.length)active.push(ins[idx-1]+' -> '+outs.join(', '));});document.getElementById('routeInfo').innerText='Status: '+active.join(' | ');}
+function routePreset(mode){let rows=tbl.querySelectorAll('tr');rows.forEach(function(r,idx){if(idx==0)return;let checks=r.querySelectorAll('input');checks.forEach(function(c,oi){if(mode=='all')c.checked=true;else if(mode=='off')c.checked=false;else if(mode=='live')c.checked=(oi==0||oi==2);else if(mode=='rekam')c.checked=(oi==0||oi==3);else if(mode=='studio')c.checked=(oi==0||oi==1||oi==3);});});updateRoute();}
+updateRoute();
+</script>
+</body>
+</html>
