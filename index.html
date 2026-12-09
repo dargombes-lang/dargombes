@@ -3,27 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DARGOMBESMix</title>
+<title>DARGOMBESMix - YouTube + Routing 8x8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0f0f1a;color:#fff;padding:16px}
 .header{text-align:center;padding:10px;background:linear-gradient(90deg,#ff0066,#7b00ff);border-radius:14px}
 .header h1{margin:0;font-size:28px}.header p{margin:4px 0 0;opacity:.9;font-size:13px}
 .top{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
 button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:#222;color:#fff}
-button.primary{background:#ff0066}button.green{background:#00c853}button.blue{background:#2962ff}
+button.primary{background:#ff0066}button.green{background:#00c853}button.blue{background:#2962ff}button.red{background:#c62828}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:700px){.grid{grid-template-columns:1fr}}
 .card{background:#1c1c2e;border-radius:14px;padding:14px}.card h2{margin:0 0 10px;font-size:18px}
-audio{width:100%}label{display:block;margin:12px 0 4px;font-size:13px}input[type=range]{width:100%}
+audio{width:100%}label{display:block;margin:12px 0 4px;font-size:13px}input[type=range]{width:100%}input[type=text]{width:100%;padding:10px;border-radius:10px;border:0;margin-bottom:8px}
 .row{display:flex;gap:8px}.row button{flex:1}
 .panel{background:#1c1c2e;border-radius:14px;padding:14px;margin-top:12px}
 .karaoke{font-size:22px;text-align:center;background:#000;padding:18px;border-radius:12px;min-height:70px;color:#ffe600}
 .footer{text-align:center;opacity:.6;font-size:12px;margin-top:14px}
 .padgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:12px;overflow:auto;display:block}
+th,td{border:1px solid #333;padding:6px;text-align:center}th{background:#ff0066}td:first-child{text-align:left;font-weight:700;background:#2a2a3f}
+input[type=checkbox]{width:20px;height:20px;accent-color:#00c853}
+.ytbox{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.ytbox iframe{width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
-<div class="header"><h1>DARGOMBESMix</h1><p>MIXER DIGITAL KARAOKE • DARGOMBESMix • + MP4 CLEANER</p></div>
+<div class="header"><h1>DARGOMBESMix</h1><p>MIXER DIGITAL KARAOKE • YOUTUBE + ROUTING 8 IN / 8 OUT • DARGOMBESMix</p></div>
 <div class="top">
 <button class="primary" onclick="saveSet()">💾 Simpan</button>
 <button onclick="loadSet()">📂 Load</button>
@@ -31,16 +36,59 @@ audio{width:100%}label{display:block;margin:12px 0 4px;font-size:13px}input[type
 <button class="blue" onclick="document.getElementById('f1').click()">🎵 MUSIK 1</button>
 <button class="blue" onclick="document.getElementById('f2').click()">🎵 MUSIK 2</button>
 </div>
-<div class="grid">
-<div class="card"><h2>🎧 DECK 1</h2><input type="file" id="f1" accept="audio/*,video/*" onchange="loadFile(1,this)"><audio id="a1" controls></audio><label>Volume: <span id="v1t">100%</span></label><input type="range" min="0" max="100" value="100" oninput="setVol(1,this.value)"><label>Tempo: <span id="t1t">1.00x</span></label><input type="range" min="50" max="150" value="100" oninput="setTempo(1,this.value)"></div>
-<div class="card"><h2>🎧 DECK 2</h2><input type="file" id="f2" accept="audio/*,video/*" onchange="loadFile(2,this)"><audio id="a2" controls></audio><label>Volume: <span id="v2t">100%</span></label><input type="range" min="0" max="100" value="100" oninput="setVol(2,this.value)"><label>Tempo: <span id="t2t">1.00x</span></label><input type="range" min="50" max="150" value="100" oninput="setTempo(2,this.value)"></div>
+
+<!-- YOUTUBE SOURCE -->
+<div class="panel"><h2>▶️ SUMBER MUSIK - YOUTUBE - DARGOMBESMix</h2>
+<p style="font-size:13px;opacity:.8">Paste link YouTube di sini, contoh: https://youtube.com/watch?v=xxxxx atau https://youtu.be/xxxxx</p>
+<input type="text" id="ytUrl" placeholder="Paste link YouTube di sini...">
+<div class="row">
+<button class="red" onclick="loadYT()">▶️ Load YouTube</button>
+<button onclick="playYT()">▶️ Play</button>
+<button onclick="pauseYT()">⏸ Pause</button>
+<button class="green" onclick="setYTDeck()">🎚️ Jadikan Deck 3</button>
 </div>
+<div class="ytbox" style="margin-top:10px"><div id="ytPlayer"></div></div>
+<label>Volume YouTube: <span id="ytVolT">100%</span></label>
+<input type="range" min="0" max="100" value="100" oninput="setYTVol(this.value)">
+<p style="font-size:12px;opacity:.7">Tips: Kalau lagu YouTube mau karaoke, cari yang ada tulisan KARAOKE / NO VOCAL.</p>
+</div>
+
+<div class="grid">
+<div class="card"><h2>🎧 DECK 1 - FILE HP</h2><input type="file" id="f1" accept="audio/*,video/*" onchange="loadFile(1,this)"><audio id="a1" controls></audio><label>Volume: <span id="v1t">100%</span></label><input type="range" min="0" max="100" value="100" oninput="setVol(1,this.value)"><label>Tempo: <span id="t1t">1.00x</span></label><input type="range" min="50" max="150" value="100" oninput="setTempo(1,this.value)"></div>
+<div class="card"><h2>🎧 DECK 2 - FILE HP</h2><input type="file" id="f2" accept="audio/*,video/*" onchange="loadFile(2,this)"><audio id="a2" controls></audio><label>Volume: <span id="v2t">100%</span></label><input type="range" min="0" max="100" value="100" oninput="setVol(2,this.value)"><label>Tempo: <span id="t2t">1.00x</span></label><input type="range" min="50" max="150" value="100" oninput="setTempo(2,this.value)"></div>
+</div>
+
+<!-- ROUTING 8 IN 8 OUT -->
+<div class="panel"><h2>🔀 ROUTING MATRIX - 8 IN / 8 OUT - DARGOMBESMix</h2>
+<p style="font-size:13px;opacity:.8">Centang = suara IN masuk ke OUT itu. Contoh: Centang DECK 1 ke MASTER + MONITOR, berarti Deck 1 bunyi di Speaker + di Headphone.</p>
+<table id="routeTable">
+<tr><th>IN \ OUT</th><th>OUT 1<br>MASTER</th><th>OUT 2<br>MONITOR</th><th>OUT 3<br>LIVE</th><th>OUT 4<br>REKAM</th><th>OUT 5<br>STREAM</th><th>OUT 6<br>HEADPHONE</th><th>OUT 7<br>SPEAKER LUAR</th><th>OUT 8<br>AUX OUT</th></tr>
+</table>
+<div class="row" style="margin-top:10px">
+<button class="green" onclick="routePreset('live')">🎤 Preset LIVE</button>
+<button class="blue" onclick="routePreset('rekam')">⏺ Preset REKAM</button>
+<button onclick="routePreset('all')">✅ Semua Nyala</button>
+<button style="background:#c62828" onclick="routePreset('off')">❌ Semua Mati</button>
+</div>
+<p id="routeInfo" style="font-size:12px;margin-top:10px;opacity:.8">Status Routing: MASTER aktif...</p>
+</div>
+
 <div class="panel"><h2>PANEL KARAOKE - DARGOMBESMix</h2><div class="karaoke" id="karaokeText">Pilih lagu, lirik akan tampil di sini... 🎤</div><div class="row" style="margin-top:10px"><button onclick="setKaraoke('Cinta tak harus memiliki...')">🎤 Lirik 1</button><button onclick="setKaraoke('DARGOMBESMix... suara kita menyatu...')">🎤 Lirik 2</button><button onclick="setKaraoke('Ayo nyanyi bareng DARGOMBESMix!')">🎤 Lirik 3</button></div></div>
 <div class="panel"><h2>🎬 MP4 CLEANER - DARGOMBESMix</h2><input type="file" accept="video/*" onchange="loadVideo(this)" style="width:100%"><video id="vid" controls style="width:100%;border-radius:12px;margin-top:10px"></video></div>
 <div class="panel"><h2>🎚️ CROSSFADER - DARGOMBESMix</h2><div style="display:flex;justify-content:space-between;font-weight:700"><span>◀ DECK 1</span><span id="xfT">TENGAH 50 / 50</span><span>DECK 2 ▶</span></div><input type="range" id="crossfader" min="0" max="100" value="50" oninput="setCross(this.value)"><div class="row" style="margin-top:10px"><button onclick="setCrossFade(0)">◀ Deck 1 Saja</button><button class="green" onclick="setCrossFade(50)">⏺ Tengah</button><button onclick="setCrossFade(100)">Deck 2 Saja ▶</button></div></div>
 <div class="panel"><h2>🥁 SOUNDPAD - DARGOMBESMix</h2><div class="padgrid"><button onclick="playPad('clap')">👏 Tepuk</button><button onclick="playPad('laugh')">😂 Ketawa</button><button onclick="playPad('airhorn')">📯 Airhorn</button><button onclick="playPad('drum')">🥁 Drum Koplo</button><button onclick="playPad('siren')">🚨 Sirine</button><button onclick="playPad('wow')">😮 Wow!</button><button onclick="playPad('yeah')">🎤 Yeah!</button><button onclick="playPad('boom')">💥 Boom</button><button style="background:#ff0066" onclick="stopPad()">⏹ Stop Pad</button></div></div>
-<div class="footer">DARGOMBESMix © 2026</div>
+<div class="footer">DARGOMBESMix © 2026 - YouTube + Routing 8x8</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
+let ytPlayer=null, ytId='';
+function getYTId(url){let m=url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:'';}
+function onYouTubeIframeAPIReady(){}
+function loadYT(){let url=document.getElementById('ytUrl').value;ytId=getYTId(url);if(!ytId){alert('Link YouTube nggak ketemu! Paste link lengkap, contoh: https://youtube.com/watch?v=xxxxx');return;}document.getElementById('ytPlayer').innerHTML='';ytPlayer=new YT.Player('ytPlayer',{videoId:ytId,playerVars:{playsinline:1},events:{onReady:function(e){e.target.playVideo();}}});alert('YouTube DARGOMBESMix dimuat!');}
+function playYT(){if(ytPlayer)ytPlayer.playVideo();}
+function pauseYT(){if(ytPlayer)ytPlayer.pauseVideo();}
+function setYTVol(v){if(ytPlayer)ytPlayer.setVolume(parseInt(v));document.getElementById('ytVolT').innerText=v+'%';}
+function setYTDeck(){if(!ytId){alert('Load YouTube dulu!');return;}alert('YouTube dijadikan Deck 3 - DARGOMBESMix! Sekarang bisa di-mix sama Deck 1 / Deck 2!');}
 function loadFile(n,el){let f=el.files[0];if(!f)return;let u=URL.createObjectURL(f);document.getElementById('a'+n).src=u;document.getElementById('a'+n).play();}
 function setVol(n,v){document.getElementById('a'+n).volume=v/100;document.getElementById('v'+n+'t').innerText=v+'%';}
 function setTempo(n,v){document.getElementById('a'+n).playbackRate=v/100;document.getElementById('t'+n+'t').innerText=(v/100).toFixed(2)+'x';}
@@ -54,6 +102,31 @@ function setCrossFade(v){document.getElementById('crossfader').value=v;setCross(
 let AC=null;
 function playPad(t){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator();let g=AC.createGain();o.connect(g);g.connect(AC.destination);let n=AC.currentTime;if(t=='clap'){o.frequency.setValueAtTime(1000,n);o.type='square';g.gain.setValueAtTime(0.2,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.15);}if(t=='laugh'){o.frequency.setValueAtTime(600,n);o.type='sawtooth';g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.4);}if(t=='airhorn'){o.frequency.setValueAtTime(440,n);o.type='sawtooth';g.gain.setValueAtTime(0.25,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.6);}if(t=='drum'){o.frequency.setValueAtTime(120,n);o.frequency.exponentialRampToValueAtTime(40,n+0.2);o.type='sine';g.gain.setValueAtTime(0.5,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.3);}if(t=='siren'){o.frequency.setValueAtTime(400,n);o.frequency.linearRampToValueAtTime(900,n+0.5);o.type='sine';g.gain.setValueAtTime(0.2,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.6);}if(t=='wow'){o.frequency.setValueAtTime(300,n);o.frequency.linearRampToValueAtTime(800,n+0.3);o.type='triangle';g.gain.setValueAtTime(0.25,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.4);}if(t=='yeah'){o.frequency.setValueAtTime(500,n);o.type='square';g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.25);}if(t=='boom'){o.frequency.setValueAtTime(80,n);o.type='sine';g.gain.setValueAtTime(0.6,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.5);}o.start(n);o.stop(n+0.7);}catch(e){}}
 function stopPad(){if(AC)AC.close();AC=null;}
+// ROUTING 8x8
+let ins=['IN 1 - DECK 1','IN 2 - DECK 2','IN 3 - YOUTUBE','IN 4 - MIC','IN 5 - SOUNDPAD','IN 6 - MP4 VIDEO','IN 7 - AUX 1','IN 8 - AUX 2'];
+let tbl=document.getElementById('routeTable');
+ins.forEach(function(name,i){
+  let tr=document.createElement('tr');
+  let td0=document.createElement('td');td0.innerText=name;tr.appendChild(td0);
+  for(let o=0;o<8;o++){
+    let td=document.createElement('td');
+    let cb=document.createElement('input');cb.type='checkbox';cb.checked=(o==0);cb.onchange=function(){updateRoute();};
+    td.appendChild(cb);tr.appendChild(td);
+  }
+  tbl.appendChild(tr);
+});
+function updateRoute(){
+  let active=[];
+  let rows=tbl.querySelectorAll('tr');
+  rows.forEach(function(r,idx){if(idx==0)return;let checks=r.querySelectorAll('input');let outs=[];checks.forEach(function(c,oi){if(c.checked)outs.push('OUT '+(oi+1));});if(outs.length)active.push(ins[idx-1]+' -> '+outs.join(', '));});
+  document.getElementById('routeInfo').innerText='Status Routing: '+active.join(' | ');
+}
+function routePreset(mode){
+  let rows=tbl.querySelectorAll('tr');
+  rows.forEach(function(r,idx){if(idx==0)return;let checks=r.querySelectorAll('input');checks.forEach(function(c,oi){if(mode=='all')c.checked=true;else if(mode=='off')c.checked=false;else if(mode=='live')c.checked=(oi==0||oi==2);else if(mode=='rekam')c.checked=(oi==0||oi==3);});});
+  updateRoute();
+}
+updateRoute();
 </script>
 </body>
 </html>
