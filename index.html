@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARGOMBESMix - 12CH + AUX FX</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#050505;color:#fff;padding:6px}
+.topbar{background:#1a1a1a;border:1px solid #333;border-radius:12px 12px 0 0;padding:10px;display:flex;justify-content:space-between}
+.topbar h1{margin:0;font-size:22px}.topbar h1 b{color:#ff0066}
+.screen{background:#000;border:1px solid #333;border-top:0;padding:10px}.screen canvas{width:100%;height:90px;background:#001a00;border-radius:8px}
+.fbar{display:flex;gap:5px;background:#1a1a1a;border:1px solid #333;border-top:0;padding:8px;overflow-x:auto}
+.fbar button{flex:1;min-width:90px;border:0;border-radius:8px;padding:11px 6px;font-weight:900;font-size:12px;background:#2a2a2a;color:#ccc;cursor:pointer;white-space:nowrap}
+.fbar button.active{background:#ff0066;color:#fff}
+.panel{display:none;background:#0f0f0f;border:1px solid #333;border-top:0;padding:12px}.panel.show{display:block}
+.ch-area{display:flex;gap:6px;overflow-x:auto;background:#111;border:1px solid #333;border-top:0;border-radius:0 0 12px 12px;padding:10px 8px}
+.ch{flex:1;min-width:108px;background:linear-gradient(180deg,#2e2e2e,#141414);border:1px solid #3a3a3a;border-radius:10px;padding:7px;text-align:center}
+.ch.sel{border:2px solid #ffcc00}.ch.vocal{border:1px solid #ff0066}.ch.fx{border:1px solid #00e5ff}
+.ch-name{background:#00c853;color:#000;font-weight:900;padding:4px;border-radius:5px;font-size:11px}.ch.sel .ch-name{background:#ffcc00}.ch.vocal .ch-name{background:#ff0066;color:#fff}.ch.fx .ch-name{background:#00e5ff;color:#000}
+.meter{display:flex;gap:2px;justify-content:center;height:48px;margin:6px 0;align-items:flex-end}.meter i{display:block;width:8px;height:10px;background:#1a1a1a;border-radius:2px}.meter i.g{background:#00e676}.meter i.y{background:#ffcc00}.meter i.r{background:#ff1744}
+.knob{width:28px;height:28px;border-radius:50%;background:#222;border:2px solid #888;margin:3px auto}.knob.small{width:22px;height:22px;border-color:#00e5ff}
+input[type=range].vf{-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:26px;height:100px;accent-color:#ff0066}
+.btn{border:0;border-radius:6px;padding:7px 5px;font-weight:800;font-size:11px;cursor:pointer;width:100%;margin:2px 0;color:#fff}
+.btn-sel{background:#eee;color:#000}.btn-cue{background:#ff6d00}.btn-on{background:#00c853}.btn-off{background:#333}.btn-mute{background:#c62828}
+input[type=text],select{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:#ff0066}.row{display:flex;gap:6px}.row button{flex:1}
+.padgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:11px;overflow:auto;display:block}th,td{border:1px solid #444;padding:6px;text-align:center}th{background:#ff0066}td:first-child{text-align:left;background:#2a2a3f}
+.karaoke{font-size:20px;text-align:center;background:#000;padding:14px;border-radius:8px;color:#ffe600;font-weight:800}
+.ytbox{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}.ytbox iframe{width:100%;height:100%;border:0}
+.footer{text-align:center;opacity:.5;font-size:11px;margin:10px}
+.aux-box{background:#002a2a;border:1px solid #00e5ff;border-radius:12px;padding:12px;margin-top:8px}
+.vocal-box{background:#2a001a;border:1px solid #ff0066;border-radius:12px;padding:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="topbar"><div><h1>DARGOMBES<b>Mix</b> DM3 PRO</h1><small>12 CHANNEL • AUX / BUS FX • VOCAL KE CHANNEL</small></div><div style="text-align:right;font-size:11px">SCENE <b style="color:#00e676">A00</b><br><span id="clock">--:--:--</span></div></div>
+<div class="screen"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800"><span>📊 EQ - CH <span id="selCh">4 - VOCAL 1</span> • DYN COMP</span><span>AUX 1 REVERB • AUX 2 ECHO • AUX 3 CHORUS</span></div><canvas id="eqCanvas" width="800" height="90"></canvas><div class="row" style="margin-top:6px"><button class="btn btn-sel" onclick="setEQ('flat')">FLAT</button><button class="btn btn-cue" onclick="setEQ('vocal')">🎤 VOCAL</button><button class="btn btn-on" onclick="setEQ('koplo')">🥁 KOPLO</button><button class="btn btn-off" onclick="setEQ('dangdut')">🎵 DANGDUT</button><button class="btn btn-mute" onclick="setEQ('rock')">🎸 ROCK</button></div></div>
+
+<div class="fbar">
+<button onclick="openFeature('vocal',this)" class="active">🎤 VOCAL KE CHANNEL</button><button onclick="openFeature('aux',this)">🎛️ AUX / BUS FX</button><button onclick="openFeature('routing',this)">🔀 ROUTING</button><button onclick="openFeature('yt',this)">▶️ YOUTUBE</button><button onclick="openFeature('kara',this)">🎤 KARAOKE</button><button onclick="openFeature('xf',this)">🎚️ X-FADER</button><button onclick="openFeature('pad',this)">🥁 SOUNDPAD</button>
+</div>
+
+<div class="panel show" id="panel-vocal">
+<h3 style="margin:0">🎤 INPUT VOKAL MASUK KE CHANNEL</h3>
+<p style="font-size:12px;opacity:.8">Vokal sekarang bukan lagi di luar mixer, tapi masuk ke CH 4, CH 5, CH 6! Tiap vokal bisa di-EQ, di-FX, di-Routing sendiri!</p>
+<div class="vocal-box">
+<div class="row"><button class="btn btn-on" onclick="toggleMic(1)">🎤 MIC 1 -> CH 4<br><span id="mic1St">OFF - Klik Buat Nyala</span></button><button class="btn btn-cue" onclick="toggleMic(2)">🎤 MIC 2 -> CH 5<br><span id="mic2St">OFF - Duet</span></button><button class="btn btn-sel" onclick="toggleMic(3)">🎤 MIC 3 -> CH 6<br><span id="mic3St">OFF - Temen</span></button></div>
+<div id="micAllSt" style="font-size:12px;margin-top:6px">Mic: Semua MATI. Klik MIC 1 buat nyanyi!</div>
+<label>Vokal 1 (CH 4) - Volume: <span id="v1T">80%</span></label><input type="range" min="0" max="100" value="80" oninput="setVocalCh(4,this.value)">
+<label>Vokal 1 - Pitch: <span id="v1PitchT">0</span></label><input type="range" min="-6" max="6" value="0" oninput="setVocalChPitch(4,this.value)">
+<label>Vokal 2 (CH 5) - Volume: <span id="v2T">70%</span></label><input type="range" min="0" max="100" value="70" oninput="setVocalCh(5,this.value)">
+<label>Vokal 3 (CH 6) - Volume: <span id="v3T">60%</span></label><input type="range" min="0" max="100" value="60" oninput="setVocalCh(6,this.value)">
+<div class="row" style="margin-top:8px"><button class="btn btn-on" onclick="vocalPreset('live')">🎤 LIVE</button><button class="btn btn-sel" onclick="vocalPreset('studio')">🎙️ STUDIO</button><button class="btn btn-cue" onclick="vocalPreset('duet')">👥 DUET</button><button class="btn btn-mute" onclick="vocalPreset('koplo')">🥁 KOPLO</button></div>
+</div>
+</div>
+
+<div class="panel" id="panel-aux">
+<h3 style="margin:0">🎛️ AUX / BUS FX - FX Masuk Ke Channel!</h3>
+<p style="font-size:12px;opacity:.8">FX nggak lagi nempel di vokal doang, tapi jadi channel sendiri! Jadi bisa di-mix kayak lagu!</p>
+<div class="aux-box">
+<h4 style="margin:0">AUX 1 - REVERB -> CH 7</h4>
+<label>Kirim Vokal 1 ke Reverb (AUX 1): <span id="aux1V1T">70%</span></label><input type="range" min="0" max="100" value="70" oninput="setAux(1,1,this.value)">
+<label>Kirim Vokal 2 ke Reverb: <span id="aux1V2T">50%</span></label><input type="range" min="0" max="100" value="50" oninput="setAux(1,2,this.value)">
+<label>Volume CH 7 - REVERB: <span id="fxReverbT">75%</span></label><input type="range" min="0" max="100" value="75" oninput="setFxCh(7,this.value)">
+<div class="row"><button class="btn btn-on" onclick="setFxPreset('reverb','hall')">🏛️ Hall</button><button class="btn btn-sel" onclick="setFxPreset('reverb','room')">🏠 Room</button><button class="btn btn-cue" onclick="setFxPreset('reverb','plate')">✨ Plate</button></div>
+</div>
+<div class="aux-box" style="border-color:#ffcc00">
+<h4 style="margin:0">AUX 2 - ECHO / DELAY -> CH 8</h4>
+<label>Kirim Vokal 1 ke Echo (AUX 2): <span id="aux2V1T">40%</span></label><input type="range" min="0" max="100" value="40" oninput="setAux(2,1,this.value)">
+<label>Kirim Musik ke Echo: <span id="aux2MusicT">20%</span></label><input type="range" min="0" max="100" value="20" oninput="setAux(2,0,this.value)">
+<label>Volume CH 8 - ECHO: <span id="fxEchoT">60%</span></label><input type="range" min="0" max="100" value="60" oninput="setFxCh(8,this.value)">
+<label>Delay Time: <span id="delayT">350ms</span></label><input type="range" min="100" max="800" value="350" oninput="document.getElementById('delayT').innerText=this.value+'ms'">
+</div>
+<div class="aux-box" style="border-color:#ff0066">
+<h4 style="margin:0">AUX 3 - CHORUS / COMPRESSOR -> CH 9</h4>
+<label>Kirim Vokal 1 ke Chorus (AUX 3): <span id="aux3V1T">30%</span></label><input type="range" min="0" max="100" value="30" oninput="setAux(3,1,this.value)">
+<label>Volume CH 9 - CHORUS: <span id="fxChorusT">50%</span></label><input type="range" min="0" max="100" value="50" oninput="setFxCh(9,this.value)">
+<label>AUX 4 - COMPRESSOR Vokal: <span id="compT">50%</span></label><input type="range" min="0" max="100" value="50" oninput="document.getElementById('compT').innerText=this.value+'%'">
+</div>
+<p id="auxInfo" style="font-size:12px;margin-top:8px">AUX: Vokal 1 -> Reverb 70% + Echo 40% + Chorus 30% | FX CH 7,8,9 aktif!</p>
+</div>
+
+<div class="panel" id="panel-routing"><p style="font-size:12px">Routing Soundcard 8 IN / 8 OUT - Pilih IN buat tiap OUT!</p><button class="btn btn-on" onclick="scanDevices()">🔍 SCAN SOUNDCARD</button><div id="devList" style="background:#002a00;border:1px solid #00c853;border-radius:8px;padding:10px;font-size:12px;margin-top:8px">Belum di-scan. Klik SCAN!</div><label style="margin-top:10px">INPUT SOUNDCARD</label><select><option>Mic HP / Laptop</option><option>Focusrite USB - IN 1</option><option>Behringer UMC22 - IN 1</option></select><label>OUTPUT SOUNDCARD</label><select><option>Speaker HP</option><option>Headphone Monitor</option><option>PA System</option></select></div>
+<div class="panel" id="panel-yt"><input type="text" id="ytUrl" placeholder="Paste link YouTube..."><div class="row"><button class="btn btn-mute" onclick="loadYT()">▶️ Load</button><button class="btn btn-sel" onclick="playYT()">▶️ Play</button><button class="btn btn-off" onclick="pauseYT()">⏸ Pause</button></div><div class="ytbox" style="margin-top:8px"><div id="ytPlayer" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.6">🎬 Video YouTube di sini...</div></div><label>Volume YouTube (CH 3): <span id="ytVolT">100%</span></label><input type="range" min="0" max="100" value="100" oninput="setYTVol(this.value)"></div>
+<div class="panel" id="panel-kara"><div class="karaoke" id="karaokeText">Pilih lagu, lirik di sini... 🎤</div><div class="row" style="margin-top:8px"><button class="btn btn-sel" onclick="setKaraoke('Cinta tak harus memiliki...')">Lirik 1</button><button class="btn btn-cue" onclick="setKaraoke('DARGOMBESMix... suara kita menyatu...')">Lirik 2</button><button class="btn btn-on" onclick="setKaraoke('Ayo nyanyi bareng DARGOMBESMix!')">Lirik 3</button></div><label>DECK 1 (CH 1) - FILE HP</label><input type="file" id="f1" accept="audio/*,video/*" onchange="loadFile(1,this)"><audio id="a1" controls style="width:100%"></audio><label>DECK 2 (CH 2) - FILE HP</label><input type="file" id="f2" accept="audio/*,video/*" onchange="loadFile(2,this)"><audio id="a2" controls style="width:100%"></audio><label>MP4 CLEANER (CH 11)</label><input type="file" accept="video/*" onchange="loadVideo(this)" style="width:100%"><video id="vid" controls style="width:100%;border-radius:8px;margin-top:6px"></video><label>Balance Vokal ↔ Musik: <span id="balanceT">50 / 50</span></label><input type="range" min="0" max="100" value="50" oninput="setBalance(this.value)"><label>Auto Ducking: <span id="duckT">OFF</span></label><input type="range" min="0" max="100" value="0" oninput="setDucking(this.value)"></div>
+<div class="panel" id="panel-xf"><div style="display:flex;justify-content:space-between;font-weight:800"><span>◀ DECK 1</span><span id="xfT">TENGAH 50 / 50</span><span>DECK 2 ▶</span></div><input type="range" id="crossfader" min="0" max="100" value="50" oninput="setCross(this.value)"><div class="row" style="margin-top:8px"><button class="btn btn-sel" onclick="setCrossFade(0)">◀ Deck 1</button><button class="btn btn-on" onclick="setCrossFade(50)">Tengah</button><button class="btn btn-sel" onclick="setCrossFade(100)">Deck 2 ▶</button></div></div>
+<div class="panel" id="panel-pad"><p style="font-size:12px">Soundpad masuk ke CH 10!</p><div class="padgrid"><button class="btn btn-sel" onclick="playPad('clap')">👏 Tepuk</button><button class="btn btn-cue" onclick="playPad('laugh')">😂 Ketawa</button><button class="btn btn-mute" onclick="playPad('airhorn')">📯 Airhorn</button><button class="btn btn-on" onclick="playPad('drum')">🥁 Drum Koplo</button><button class="btn btn-sel" onclick="playPad('siren')">🚨 Sirine</button><button class="btn btn-cue" onclick="playPad('wow')">😮 Wow</button><button class="btn btn-on" onclick="playPad('yeah')">🎤 Yeah</button><button class="btn btn-mute" onclick="playPad('boom')">💥 Boom</button><button class="btn btn-off" onclick="stopPad()">⏹ Stop</button></div><label>Volume Soundpad (CH 10)</label><input type="range" min="0" max="100" value="80"></div>
+
+<div class="ch-area">
+<div class="ch"><div class="ch-name">CH 1 - DECK 1</div><div style="font-size:11px">10.00 dB</div><div class="meter"><i class="g" style="height:12px"></i><i class="g" style="height:20px"></i><i class="g" style="height:28px"></i><i class="g" style="height:36px"></i><i class="y" style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">AUX 1 <span style="color:#00e5ff">20%</span> • AUX 2 <span style="color:#ffcc00">10%</span></div><div class="knob small"></div><div style="font-size:9px">AUX 1 REVERB</div><div class="knob small"></div><div style="font-size:9px">AUX 2 ECHO</div><input type="range" class="vf" min="0" max="100" value="85"><div style="font-size:11px;font-weight:800">10.00</div><button class="btn btn-sel" onclick="selectCh('1 - DECK 1',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch"><div class="ch-name">CH 2 - DECK 2</div><div style="font-size:11px">4.45 dB</div><div class="meter"><i class="g" style="height:12px"></i><i class="g" style="height:20px"></i><i class="g" style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">AUX 1 <span style="color:#00e5ff">15%</span> • AUX 2 <span style="color:#ffcc00">10%</span></div><div class="knob small"></div><div style="font-size:9px">AUX 1 REVERB</div><div class="knob small"></div><div style="font-size:9px">AUX 2 ECHO</div><input type="range" class="vf" min="0" max="100" value="75"><div style="font-size:11px;font-weight:800">4.45</div><button class="btn btn-sel" onclick="selectCh('2 - DECK 2',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch"><div class="ch-name">CH 3 - YOUTUBE</div><div style="font-size:11px">0.05 dB</div><div class="meter"><i class="g" style="height:12px"></i><i class="g" style="height:20px"></i><i style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">AUX 1 <span style="color:#00e5ff">10%</span> • AUX 2 <span style="color:#ffcc00">5%</span></div><div class="knob small"></div><div style="font-size:9px">AUX 1 REVERB</div><div class="knob small"></div><div style="font-size:9px">AUX 2 ECHO</div><input type="range" class="vf" min="0" max="100" value="70"><div style="font-size:11px;font-weight:800">0.05</div><button class="btn btn-sel" onclick="selectCh('3 - YOUTUBE',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch vocal"><div class="ch-name">CH 4 - VOCAL 1 🎤</div><div style="font-size:11px">VOCAL UTAMA</div><div class="meter"><i class="g" style="height:12px"></i><i class="g" style="height:20px"></i><i class="g" style="height:28px"></i><i class="g" style="height:36px"></i><i class="y" style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">AUX 1 <span style="color:#00e5ff">70%</span> • AUX 2 <span style="color:#ffcc00">40%</span> • AUX 3 30%</div><div class="knob small"></div><div style="font-size:9px">AUX 1 REVERB 70%</div><div class="knob small"></div><div style="font-size:9px">AUX 2 ECHO 40%</div><input type="range" class="vf" min="0" max="100" value="80" id="ch4Fader"><div style="font-size:11px;font-weight:800">VOCAL 1</div><button class="btn btn-sel" onclick="selectCh('4 - VOCAL 1',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch vocal"><div class="ch-name">CH 5 - VOCAL 2 🎤</div><div style="font-size:11px">VOCAL DUET</div><div class="meter"><i class="g" style="height:12px"></i><i class="g" style="height:20px"></i><i style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">AUX 1 <span style="color:#00e5ff">50%</span> • AUX 2 <span style="color:#ffcc00">30%</span></div><div class="knob small"></div><div style="font-size:9px">AUX 1 REVERB 50%</div><div class="knob small"></div><div style="font-size:9px">AUX 2 ECHO 30%</div><input type="range" class="vf" min="0" max="100" value="70" id="ch5Fader"><div style="font-size:11px;font-weight:800">VOCAL 2</div><button class="btn btn-sel" onclick="selectCh('5 - VOCAL 2',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch vocal"><div class="ch-name">CH 6 - VOCAL 3 🎤</div><div style="font-size:11px">VOCAL TEMEN</div><div class="meter"><i class="g" style="height:12px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">AUX 1 <span style="color:#00e5ff">40%</span> • AUX 2 <span style="color:#ffcc00">20%</span></div><div class="knob small"></div><div style="font-size:9px">AUX 1 REVERB 40%</div><div class="knob small"></div><div style="font-size:9px">AUX 2 ECHO 20%</div><input type="range" class="vf" min="0" max="100" value="60" id="ch6Fader"><div style="font-size:11px;font-weight:800">VOCAL 3</div><button class="btn btn-sel" onclick="selectCh('6 - VOCAL 3',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch fx"><div class="ch-name">CH 7 - FX REVERB ✨</div><div style="font-size:11px">AUX 1 RETURN</div><div class="meter"><i class="g" style="height:12px"></i><i class="g" style="height:20px"></i><i style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">FROM AUX 1</div><div class="knob small"></div><div style="font-size:9px">REVERB TIME</div><div class="knob small"></div><div style="font-size:9px">REVERB SIZE</div><input type="range" class="vf" min="0" max="100" value="75" id="ch7Fader"><div style="font-size:11px;font-weight:800">REVERB</div><button class="btn btn-sel" onclick="selectCh('7 - FX REVERB',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch fx"><div class="ch-name">CH 8 - FX ECHO ⏳</div><div style="font-size:11px">AUX 2 RETURN</div><div class="meter"><i class="g" style="height:12px"></i><i class="g" style="height:20px"></i><i style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">FROM AUX 2</div><div class="knob small"></div><div style="font-size:9px">DELAY 350ms</div><div class="knob small"></div><div style="font-size:9px">FEEDBACK</div><input type="range" class="vf" min="0" max="100" value="60" id="ch8Fader"><div style="font-size:11px;font-weight:800">ECHO</div><button class="btn btn-sel" onclick="selectCh('8 - FX ECHO',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch fx"><div class="ch-name">CH 9 - FX CHORUS 🌊</div><div style="font-size:11px">AUX 3 RETURN</div><div class="meter"><i class="g" style="height:12px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">FROM AUX 3</div><div class="knob small"></div><div style="font-size:9px">CHORUS RATE</div><div class="knob small"></div><div style="font-size:9px">DEPTH</div><input type="range" class="vf" min="0" max="100" value="50" id="ch9Fader"><div style="font-size:11px;font-weight:800">CHORUS</div><button class="btn btn-sel" onclick="selectCh('9 - FX CHORUS',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch"><div class="ch-name">CH 10 - SOUNDPAD 🥁</div><div style="font-size:11px">PAD</div><div class="meter"><i class="g" style="height:12px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">AUX 1 10%</div><div class="knob small"></div><div style="font-size:9px">AUX 1</div><div class="knob small"></div><div style="font-size:9px">AUX 2</div><input type="range" class="vf" min="0" max="100" value="80"><div style="font-size:11px;font-weight:800">PAD</div><button class="btn btn-sel" onclick="selectCh('10 - SOUNDPAD',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch"><div class="ch-name">CH 11 - MP4 / AUX 1</div><div style="font-size:11px">VIDEO</div><div class="meter"><i class="g" style="height:12px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">AUX 1 5%</div><div class="knob small"></div><div style="font-size:9px">AUX 1</div><div class="knob small"></div><div style="font-size:9px">AUX 2</div><input type="range" class="vf" min="0" max="100" value="65"><div style="font-size:11px;font-weight:800">MP4</div><button class="btn btn-sel" onclick="selectCh('11 - MP4',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+<div class="ch"><div class="ch-name">CH 12 - AUX 2</div><div style="font-size:11px">CADANGAN</div><div class="meter"><i style="height:12px"></i><i style="height:20px"></i><i style="height:28px"></i><i style="height:36px"></i><i style="height:44px"></i><i style="height:52px"></i></div><div style="font-size:10px">AUX 1 0%</div><div class="knob small"></div><div style="font-size:9px">AUX 1</div><div class="knob small"></div><div style="font-size:9px">AUX 2</div><input type="range" class="vf" min="0" max="100" value="50"><div style="font-size:11px;font-weight:800">AUX 2</div><button class="btn btn-sel" onclick="selectCh('12 - AUX 2',this)">SEL</button><button class="btn btn-cue">CUE</button><button class="btn btn-on">ON</button></div>
+</div>
+<div style="background:#1a1a1a;border:1px solid #333;border-top:0;border-radius:0 0 12px 12px;padding:10px;display:flex;gap:10px;align-items:center"><span style="font-weight:900;font-size:12px">MASTER<br>ST MAIN</span><input type="range" min="0" max="100" value="85" style="flex:1"><span style="font-weight:900">0.00 dB</span><button class="btn btn-on" style="width:70px">ON</button></div>
+<div class="footer">DARGOMBESMix DM3 PRO © 2026 - 12CH + AUX FX</div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+function setClock(){try{document.getElementById('clock').innerText=new Date().toLocaleTimeString('id-ID');}catch(e){}}
+setClock();setInterval(setClock,1000);
+let eqMode='flat';
+function drawEQ(){try{let c=document.getElementById('eqCanvas');let x=c.getContext('2d');x.clearRect(0,0,800,90);x.strokeStyle='#0a3';for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,i*18);x.lineTo(800,i*18);x.stroke();}x.strokeStyle='#00e676';x.lineWidth=3;x.beginPath();x.moveTo(0,45);let pts={flat:[45,45,45,45,45,45],vocal:[60,38,24,28,42,50],koplo:[14,28,50,32,24,14],dangdut:[18,42,28,36,24,18],rock:[24,32,46,36,28,18]};let p=pts[eqMode]||pts.flat;for(let i=0;i<6;i++){x.lineTo(i*160,p[i]);}x.stroke();x.fillStyle='#ffcc00';for(let i=0;i<6;i++){x.beginPath();x.arc(i*160,p[i],6,0,7);x.fill();}}catch(e){}}
+function setEQ(m){eqMode=m;drawEQ();}
+drawEQ();
+function openFeature(id,btn){let panel=document.getElementById('panel-'+id);let isOpen=panel.classList.contains('show');document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('show');});document.querySelectorAll('.fbar button').forEach(function(b){b.classList.remove('active');});if(!isOpen){panel.classList.add('show');btn.classList.add('active');}}
+function selectCh(name,btn){document.getElementById('selCh').innerText=name;document.querySelectorAll('.ch').forEach(function(c){c.classList.remove('sel');});btn.parentElement.classList.add('sel');}
+// VOCAL KE CHANNEL
+let micStreams={};
+async function toggleMic(num){
+  let st=document.getElementById('mic'+num+'St');let all=document.getElementById('micAllSt');
+  if(!micStreams[num]){
+    try{micStreams[num]=await navigator.mediaDevices.getUserMedia({audio:true});st.innerText='ON ✅ - Masuk CH '+(num+3);st.style.color='#00e676';all.innerText='Mic '+num+' NYALA - Masuk ke CH '+(num+3)+'! Coba nyanyi!';}
+    catch(e){all.innerText='Mic gagal: '+e.message+' - Buka via Chrome + izinkan Mic!';}
+  }else{micStreams[num].getTracks().forEach(function(t){t.stop();});delete micStreams[num];st.innerText='OFF - Klik Buat Nyala';st.style.color='#fff';all.innerText='Mic '+num+' MATI!';}
+}
+function setVocalCh(ch,val){document.getElementById('v'+(ch-3)+'T').innerText=val+'%';document.getElementById('ch'+ch+'Fader').value=val;}
+function setVocalChPitch(ch,val){document.getElementById('v1PitchT').innerText=(val>0?'+'+val:val);}
+function vocalPreset(mode){alert('Preset VOCAL '+mode.toUpperCase()+' aktif! Vokal masuk CH 4-6 + FX AUX!');}
+// AUX / BUS FX
+function setAux(auxNum,vocalNum,val){
+  if(auxNum==1&&vocalNum==1)document.getElementById('aux1V1T').innerText=val+'%';
+  if(auxNum==1&&vocalNum==2)document.getElementById('aux1V2T').innerText=val+'%';
+  if(auxNum==2&&vocalNum==1)document.getElementById('aux2V1T').innerText=val+'%';
+  if(auxNum==3&&vocalNum==1)document.getElementById('aux3V1T').innerText=val+'%';
+  document.getElementById('auxInfo').innerText='AUX: Vokal 1 -> Reverb '+document.getElementById('aux1V1T').innerText+' + Echo '+document.getElementById('aux2V1T').innerText+' + Chorus '+document.getElementById('aux3V1T').innerText+' | FX CH 7,8,9 aktif!';
+}
+function setFxCh(ch,val){
+  if(ch==7)document.getElementById('fxReverbT').innerText=val+'%';
+  if(ch==8)document.getElementById('fxEchoT').innerText=val+'%';
+  if(ch==9)document.getElementById('fxChorusT').innerText=val+'%';
+  document.getElementById('ch'+ch+'Fader').value=val;
+}
+function setFxPreset(type,preset){alert('FX '+type.toUpperCase()+' preset '+preset.toUpperCase()+' aktif! Masuk ke CH 7!');}
+function setBalance(v){document.getElementById('balanceT').innerText=v+' / '+(100-v);}
+function setDucking(v){document.getElementById('duckT').innerText=v==0?'OFF':v+'% ON - Musik ngecilin pas nyanyi!';}
+async function scanDevices(){let box=document.getElementById('devList');box.innerHTML='🔍 Lagi scan...';try{await navigator.mediaDevices.getUserMedia({audio:true});let devs=await navigator.mediaDevices.enumerateDevices();let ins=devs.filter(function(d){return d.kind=='audioinput';});let html='✅ KEDETEK! INPUT: '+ins.length+'<br>';ins.forEach(function(d){html+='• 🎤 '+(d.label||'Mic')+'<br>';});box.innerHTML=html;}catch(e){box.innerHTML='Gagal: '+e.message;}}
+let ytPlayer=null,ytId='';
+function getYTId(u){let m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:'';}
+function onYouTubeIframeAPIReady(){}
+function loadYT(){let url=document.getElementById('ytUrl').value;ytId=getYTId(url);if(!ytId){alert('Link YouTube nggak ketemu!');return;}document.getElementById('ytPlayer').innerHTML='';ytPlayer=new YT.Player('ytPlayer',{videoId:ytId,playerVars:{playsinline:1},events:{onReady:function(e){e.target.playVideo();}}});}
+function playYT(){if(ytPlayer)ytPlayer.playVideo();}
+function pauseYT(){if(ytPlayer)ytPlayer.pauseVideo();}
+function setYTVol(v){if(ytPlayer)ytPlayer.setVolume(parseInt(v));document.getElementById('ytVolT').innerText=v+'%';}
+function loadFile(n,el){let f=el.files[0];if(!f)return;let u=URL.createObjectURL(f);document.getElementById('a'+n).src=u;document.getElementById('a'+n).play();}
+function setKaraoke(t){document.getElementById('karaokeText').innerText=t;}
+function loadVideo(el){let f=el.files[0];if(!f)return;let v=document.getElementById('vid');v.src=URL.createObjectURL(f);v.muted=true;v.play();}
+function setCross(v){v=parseInt(v);let a1=document.getElementById('a1');let a2=document.getElementById('a2');let v1=1,v2=1;if(v<50){v1=1;v2=v/50;}else if(v>50){v2=1;v1=(100-v)/50;}if(a1)a1.volume=v1;if(a2)a2.volume=v2;document.getElementById('xfT').innerText='DECK1 '+Math.round(v1*100)+'% / DECK2 '+Math.round(v2*100)+'%';}
+function setCrossFade(v){document.getElementById('crossfader').value=v;setCross(v);}
+let AC=null;
+function playPad(t){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator();let g=AC.createGain();o.connect(g);g.connect(AC.destination);let n=AC.currentTime;if(t=='clap'){o.frequency.setValueAtTime(1000,n);o.type='square';g.gain.setValueAtTime(0.2,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.15);}if(t=='drum'){o.frequency.setValueAtTime(120,n);o.frequency.exponentialRampToValueAtTime(40,n+0.2);o.type='sine';g.gain.setValueAtTime(0.5,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.3);}if(t=='boom'){o.frequency.setValueAtTime(80,n);o.type='sine';g.gain.setValueAtTime(0.6,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.5);}if(t=='airhorn'){o.frequency.setValueAtTime(440,n);o.type='sawtooth';g.gain.setValueAtTime(0.25,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.6);}if(t=='laugh'){o.frequency.setValueAtTime(600,n);o.type='sawtooth';g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.4);}if(t=='siren'){o.frequency.setValueAtTime(400,n);o.frequency.linearRampToValueAtTime(900,n+0.5);o.type='sine';g.gain.setValueAtTime(0.2,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.6);}if(t=='wow'){o.frequency.setValueAtTime(300,n);o.frequency.linearRampToValueAtTime(800,n+0.3);o.type='triangle';g.gain.setValueAtTime(0.25,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.4);}if(t=='yeah'){o.frequency.setValueAtTime(500,n);o.type='square';g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.25);}o.start(n);o.stop(n+0.7);}catch(e){}}
+function stopPad(){if(AC)AC.close();AC=null;}
+</script>
+</body>
+</html>
