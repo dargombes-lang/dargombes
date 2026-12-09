@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARGOMBESMix DM3 PRO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#050505;color:#fff;padding:6px}
+.topbar{background:linear-gradient(180deg,#222,#111);border:1px solid #333;border-radius:12px 12px 0 0;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.topbar h1{margin:0;font-size:24px;letter-spacing:2px}.topbar h1 b{color:#ff0066}
+.topbar .meta{font-size:11px;text-align:right;opacity:.8}.topbar .meta b{color:#00e676;font-size:14px}
+.screen{background:#000;border:1px solid #333;border-top:0;padding:10px;position:relative}
+.screen canvas{width:100%;height:96px;background:#001a00;border-radius:8px;border:1px solid #0f0}
+.screen .eq-label{font-size:11px;font-weight:800;display:flex;justify-content:space-between}
+.feature-bar{display:flex;gap:5px;background:#1a1a1a;border:1px solid #333;border-top:0;padding:8px;overflow-x:auto}
+.feature-bar button{flex:1;min-width:95px;border:0;border-radius:8px;padding:11px 6px;font-weight:900;font-size:12px;cursor:pointer;background:#2a2a2a;color:#ccc;border-bottom:3px solid transparent;white-space:nowrap}
+.feature-bar button.active{background:#ff0066;color:#fff;border-bottom-color:#ffcc00;box-shadow:0 0 15px #ff0066}
+.feature-panel{display:none;background:#0f0f0f;border:1px solid #333;border-top:0;padding:12px}
+.feature-panel.show{display:block}
+.ch-area{display:flex;gap:6px;overflow-x:auto;background:#111;border:1px solid #333;border-top:0;border-radius:0 0 12px 12px;padding:10px 8px}
+.ch{flex:1;min-width:98px;background:linear-gradient(180deg,#2e2e2e,#141414);border:1px solid #3a3a3a;border-radius:10px;padding:7px;text-align:center}
+.ch.sel{border:2px solid #ffcc00;box-shadow:0 0 14px #ffcc00}
+.ch-name{background:#00c853;color:#000;font-weight:900;padding:4px;border-radius:5px;font-size:12px}
+.ch.sel .ch-name{background:#ffcc00}
+.meter{display:flex;gap:2px;justify-content:center;height:64px;margin:8px 0;align-items:flex-end}
+.meter i{display:block;width:9px;border-radius:2px;background:#1a1a1a}
+.meter i.g{background:#00e676;box-shadow:0 0 6px #00e676}.meter i.y{background:#ffcc00;box-shadow:0 0 6px #ffcc00}.meter i.r{background:#ff1744;box-shadow:0 0 6px #ff1744}
+.knob{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#666,#111);border:2px solid #888;margin:5px auto;position:relative}.knob:after{content:'';position:absolute;top:2px;left:50%;width:3px;height:11px;background:#fff}
+input[type=range].vf{-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:28px;height:120px;accent-color:#ff0066}
+.btn{border:0;border-radius:6px;padding:8px 6px;font-weight:800;font-size:11px;cursor:pointer;width:100%;margin:2px 0;color:#fff}
+.btn-sel{background:#eee;color:#000}.btn-cue{background:#ff6d00}.btn-on{background:#00c853}.btn-off{background:#333}.btn-mute{background:#c62828}.btn-pink{background:#ff0066}
+input[type=text],select{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:#ff0066}
+.row{display:flex;gap:6px}.row button{flex:1}
+.padgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:11px;overflow:auto;display:block}th,td{border:1px solid #444;padding:6px;text-align:center}th{background:#ff0066}td:first-child{text-align:left;background:#2a2a3f}
+.karaoke{font-size:20px;text-align:center;background:#000;padding:14px;border-radius:8px;color:#ffe600;font-weight:800}
+.ytbox{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}.ytbox iframe{width:100%;height:100%;border:0}
+.footer{text-align:center;opacity:.5;font-size:11px;margin:10px}
+.master{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:8px;margin-top:8px;display:flex;gap:10px;align-items:center}
+.master .m-fader{flex:1}
+</style>
+</head>
+<body>
+<div class="topbar"><div><h1>DARGOMBES<b>Mix</b> <span style="font-size:12px;background:#ff0066;padding:2px 8px;border-radius:10px">DM3 PRO</span></h1><small style="opacity:.7">DIGITAL MIXING CONSOLE • 16CH • 48kHz</small></div><div class="meta">SCENE <b>A00 Initial Data</b><br><span id="clock">00:00:00</span> • <span style="color:#00e5ff">48kHz / 24bit</span></div></div>
+
+<div class="screen">
+<div class="screen eq-label"><span>📊 EQ - CH <span id="selCh">1</span> • DYN COMP • THRESH -26 • RATIO 2.5:1</span><span>HPF 80Hz • ST MAIN 0.00dB</span></div>
+<canvas id="eqCanvas" width="800" height="96"></canvas>
+<div class="row" style="margin-top:6px"><button class="btn btn-sel" onclick="setEQ('flat')">FLAT</button><button class="btn btn-cue" onclick="setEQ('vocal')">🎤 VOCAL</button><button class="btn btn-on" onclick="setEQ('koplo')">🥁 KOPLO</button><button class="btn btn-off" onclick="setEQ('dangdut')">🎵 DANGDUT</button><button class="btn btn-mute" onclick="setEQ('rock')">🎸 ROCK</button></div>
+</div>
+
+<div class="feature-bar" id="fbar">
+<button onclick="openFeature('yt',this)">▶️ YOUTUBE</button>
+<button onclick="openFeature('asio',this)">🎛️ ASIO</button>
+<button onclick="openFeature('matrix',this)">🔀 MATRIX 8x8</button>
+<button onclick="openFeature('kara',this)">🎤 KARAOKE</button>
+<button onclick="openFeature('mp4',this)">🎬 MP4</button>
+<button onclick="openFeature('xf',this)">🎚️ X-FADER</button>
+<button onclick="openFeature('pad',this)">🥁 SOUNDPAD</button>
+<button onclick="openFeature('mix',this)">🎚️ MIX BUS</button>
+</div>
+
+<div class="feature-panel" id="panel-yt">
+<input type="text" id="ytUrl" placeholder="Paste link YouTube karaoke...">
+<div class="row"><button class="btn btn-mute" onclick="loadYT()">▶️ Load YouTube</button><button class="btn btn-sel" onclick="playYT()">▶️ Play</button><button class="btn btn-off" onclick="pauseYT()">⏸ Pause</button></div>
+<div class="ytbox" style="margin-top:8px"><div id="ytPlayer" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.6">🎬 Video YouTube di sini...</div></div>
+<label style="font-size:12px">Volume YouTube: <span id="ytVolT">100%</span></label><input type="range" min="0" max="100" value="100" oninput="setYTVol(this.value)">
+</div>
+
+<div class="feature-panel" id="panel-asio">
+<div class="row"><div style="flex:1"><label>🎤 ASIO IN</label><select onchange="setAsio('IN',this.value)"><option>Mic HP / Laptop</option><option>Focusrite USB ASIO</option><option>Behringer UMC22 ASIO</option><option>Steinberg UR22 ASIO</option></select></div><div style="flex:1"><label>🔊 ASIO OUT</label><select onchange="setAsio('OUT',this.value)"><option>Speaker HP</option><option>Headphone Monitor</option><option>Focusrite ASIO Out</option><option>PA System</option></select></div></div>
+<div class="row"><div style="flex:1"><label>⚙️ BUFFER</label><select onchange="setAsio('BUFFER',this.value)"><option>64 - 1.5ms</option><option selected>128 - 3ms</option><option>256 - 6ms</option><option>512 - 12ms</option></select></div><div style="flex:1"><label>🎼 SAMPLE RATE</label><select onchange="setAsio('SR',this.value)"><option>44100 Hz</option><option selected>48000 Hz</option><option>96000 Hz</option></select></div></div>
+<div id="asioStatus" style="background:#00c853;padding:10px;border-radius:8px;font-weight:800;text-align:center;margin-top:8px">✅ ASIO AKTIF - 48kHz / 128 / 3ms</div>
+<div class="row" style="margin-top:8px"><button class="btn btn-on" onclick="asioPreset('studio')">🎙️ STUDIO</button><button class="btn btn-sel" onclick="asioPreset('live')">🎤 LIVE</button><button class="btn btn-cue" onclick="asioPreset('low')">⚡ LOW LATENCY</button><button class="btn btn-mute" onclick="asioPreset('off')">⏹ OFF</button></div>
+</div>
+
+<div class="feature-panel" id="panel-matrix">
+<p style="font-size:12px">Centang = suara masuk ke OUT itu.</p>
+<table id="routeTable"><tr><th>IN \ OUT</th><th>OUT1 MASTER</th><th>OUT2 MONITOR</th><th>OUT3 LIVE</th><th>OUT4 REKAM</th><th>OUT5 STREAM</th><th>OUT6 HEADPHONE</th><th>OUT7 PA</th><th>OUT8 AUX</th></tr></table>
+<div class="row" style="margin-top:8px"><button class="btn btn-on" onclick="routePreset('live')">LIVE</button><button class="btn btn-sel" onclick="routePreset('rekam')">REKAM</button><button class="btn btn-cue" onclick="routePreset('studio')">STUDIO</button><button class="btn btn-off" onclick="routePreset('all')">SEMUA</button></div>
+<p id="routeInfo" style="font-size:12px">Status: ...</p>
+</div>
+
+<div class="feature-panel" id="panel-kara">
+<div class="karaoke" id="karaokeText">Pilih lagu, lirik di sini... 🎤</div>
+<div class="row" style="margin-top:8px"><button class="btn btn-sel" onclick="setKaraoke('Cinta tak harus memiliki...')">Lirik 1</button><button class="btn btn-cue" onclick="setKaraoke('DARGOMBESMix... suara kita menyatu...')">Lirik 2</button><button class="btn btn-on" onclick="setKaraoke('Ayo nyanyi bareng DARGOMBESMix!')">Lirik 3</button></div>
+<label style="font-size:12px">DECK 1 - FILE HP</label><input type="file" id="f1" accept="audio/*,video/*" onchange="loadFile(1,this)"><audio id="a1" controls style="width:100%"></audio>
+<label style="font-size:12px">DECK 2 - FILE HP</label><input type="file" id="f2" accept="audio/*,video/*" onchange="loadFile(2,this)"><audio id="a2" controls style="width:100%"></audio>
+<label style="font-size:12px">MIC VOLUME</label><input type="range" min="0" max="100" value="80"><label style="font-size:12px">ECHO</label><input type="range" min="0" max="100" value="30">
+</div>
+
+<div class="feature-panel" id="panel-mp4">
+<label style="font-size:12px">MP4 CLEANER - Video tanpa suara asli</label><input type="file" accept="video/*" onchange="loadVideo(this)" style="width:100%"><video id="vid" controls style="width:100%;border-radius:8px;margin-top:6px"></video>
+</div>
+
+<div class="feature-panel" id="panel-xf">
+<div style="display:flex;justify-content:space-between;font-weight:800"><span>◀ DECK 1</span><span id="xfT">TENGAH 50 / 50</span><span>DECK 2 ▶</span></div><input type="range" id="crossfader" min="0" max="100" value="50" oninput="setCross(this.value)">
+<div class="row" style="margin-top:8px"><button class="btn btn-sel" onclick="setCrossFade(0)">◀ Deck 1</button><button class="btn btn-on" onclick="setCrossFade(50)">Tengah</button><button class="btn btn-sel" onclick="setCrossFade(100)">Deck 2 ▶</button></div>
+</div>
+
+<div class="feature-panel" id="panel-pad">
+<div class="padgrid"><button class="btn btn-sel" onclick="playPad('clap')">👏 Tepuk</button><button class="btn btn-cue" onclick="playPad('laugh')">😂 Ketawa</button><button class="btn btn-mute" onclick="playPad('airhorn')">📯 Airhorn</button><button class="btn btn-on" onclick="playPad('drum')">🥁 Drum Koplo</button><button class="btn btn-sel" onclick="playPad('siren')">🚨 Sirine</button><button class="btn btn-cue" onclick="playPad('wow')">😮 Wow</button><button class="btn btn-on" onclick="playPad('yeah')">🎤 Yeah</button><button class="btn btn-mute" onclick="playPad('boom')">💥 Boom</button><button class="btn btn-off" onclick="stopPad()">⏹ Stop</
