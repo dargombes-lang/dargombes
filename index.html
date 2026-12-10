@@ -1,1 +1,145 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARGOMBESMix PRO - Cawet Audio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#050505;color:#fff;padding:5px}
+.top{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#0a0a0a,#1a1a1a);border:2px solid #333;border-bottom:0;padding:10px 12px;border-radius:12px 12px 0 0}
+.top h1{margin:0;font-size:30px;font-weight:900;letter-spacing:1px;line-height:1}
+.top h1 b{color:#00e676}.top h1 i{color:#ffcc00;font-style:normal}
+.top h1 span{display:block;font-size:13px;letter-spacing:8px;color:#ff0066;margin-top:2px}
+.badge{background:#ff0066;color:#fff;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:900}
+.eqbox{background:#000;border:2px solid #333;border-top:0;padding:8px}
+.eqbox .rowtop{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#00e676}
+.eqbox canvas{width:100%;height:90px;background:#001100;border:1px solid #00e676;border-radius:6px}
+.fbar{display:flex;gap:4px;background:#111;border:2px solid #333;border-top:0;padding:6px;overflow-x:auto}
+.fbar button{flex:1;min-width:82px;border:0;border-radius:6px;padding:10px 4px;font-weight:900;font-size:11px;background:#2a2a2a;color:#ccc;cursor:pointer;white-space:nowrap}
+.fbar button.active{background:#00e676;color:#000}
+.panel{display:none;background:#0d0d0d;border:2px solid #333;border-top:0;padding:12px}.panel.show{display:block}
+input[type=text],select{width:100%;padding:11px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:#00e676}
+.btn{border:0;border-radius:6px;padding:9px 5px;font-weight:800;font-size:11px;cursor:pointer;width:100%;margin:2px 0;color:#fff}
+.btn-sel{background:#eee;color:#000}.btn-cue{background:#ff6d00}.btn-on{background:#00c853}.btn-off{background:#333}.btn-mute{background:#c62828}.btn-pro{background:linear-gradient(90deg,#00e676,#00e5ff);color:#000}
+.row{display:flex;gap:6px}.row button{flex:1}
+.ytbox{width:100%;aspect-ratio:16/9;background:#000;border:1px solid #00e676;border-radius:8px;overflow:hidden}.ytbox iframe,.ytbox div{width:100%;height:100%}
+/* GLMIX STRIP */
+.mix{background:#111;border:2px solid #333;border-top:0;border-radius:0 0 12px 12px;padding:10px 6px;display:flex;gap:5px;overflow-x:auto}
+.ch{flex:1;min-width:96px;background:#1e1e1e;border:1px solid #444;border-radius:8px;padding:6px;text-align:center;position:relative}
+.ch::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--c,#00e676);border-radius:8px 8px 0 0}
+.ch-name{font-weight:900;font-size:10px;padding:4px;border-radius:4px;background:#000;color:var(--c,#00e676);border:1px solid var(--c,#00e676)}
+.meter{height:8px;background:#222;border-radius:4px;overflow:hidden;margin:6px 0;display:flex}.meter i{display:block;height:100%}.meter .g{background:#00e676;width:60%}.meter .y{background:#ffcc00;width:25%}.meter .r{background:#ff1744;width:15%}
+.knob{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#555,#111);border:2px solid #777;margin:5px auto;position:relative}.knob::after{content:'';position:absolute;top:2px;left:50%;width:3px;height:12px;background:#00e676;margin-left:-1px}
+input[type=range].vf{-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:34px;height:140px;accent-color:#00e676}
+.db{font-size:11px;font-weight:900;color:#00e676}
+.karaoke{font-size:18px;text-align:center;background:#000;padding:12px;border-radius:8px;color:#ffe600;font-weight:800}
+.padgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.footer{text-align:center;opacity:.5;font-size:11px;margin:10px}
+.plugin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plugin-card{background:#222;border:1px solid #444;border-radius:10px;padding:10px;text-align:center;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top"><div><h1><b>DARGOMBES</b><i>Mix</i> <span style="color:#fff;font-size:16px">PRO</span><span>CAWET AUDIO</span></h1></div><div style="text-align:right"><div class="badge">● LIVE READY</div><div id="clock" style="font-size:11px;margin-top:5px">--:--:--</div></div></div>
+
+<div class="eqbox"><div class="rowtop"><span>📊 SPECTRUM - CH 4 VOCAL 1 - GLMIX PRO</span><span>YT VOL: <span id="ytVolTxt">70</span> | MASTER: <span id="masterTxt2">85</span></span></div><canvas id="eqCanvas" width="900" height="90"></canvas><div class="row" style="margin-top:6px"><button class="btn btn-sel" onclick="setEQ('flat')">FLAT</button><button class="btn btn-cue" onclick="setEQ('vocal')">🎤 VOCAL</button><button class="btn btn-on" onclick="setEQ('koplo')">🥁 KOPLO</button><button class="btn btn-off" onclick="setEQ('dangdut')">🎵 DANGDUT</button><button class="btn btn-mute" onclick="setEQ('rock')">🎸 ROCK</button></div></div>
+
+<div class="fbar">
+<button onclick="openFeature('plugin',this)" class="active">🔌 PLUGIN</button><button onclick="openFeature('vocal',this)">🎤 VOCAL</button><button onclick="openFeature('aux',this)">🎛️ AUX</button><button onclick="openFeature('yt',this)">▶️ YOUTUBE + VB</button><button onclick="openFeature('kara',this)">🎤 KARAOKE</button><button onclick="openFeature('xf',this)">🎚️ X-FADER</button><button onclick="openFeature('pad',this)">🥁 PAD</button>
+</div>
+
+<div class="panel show" id="panel-plugin">
+<h3 style="margin:0">🔌 PLUGIN LIBRARY - GLMIX PRO</h3>
+<div class="plugin-grid" style="margin-top:10px">
+<div class="plugin-card" onclick="addP(this)">🎛️<br><b>EQ Vocal</b></div><div class="plugin-card" onclick="addP(this)">📦<br><b>Compressor</b></div><div class="plugin-card" onclick="addP(this)">✨<br><b>Reverb Hall</b></div><div class="plugin-card" onclick="addP(this)">⏳<br><b>Echo Delay</b></div><div class="plugin-card" onclick="addP(this)">🎤<br><b>Autotune</b></div><div class="plugin-card" onclick="addP(this)">🌊<br><b>Chorus</b></div><div class="plugin-card" onclick="addP(this)">🚪<br><b>Noise Gate</b></div><div class="plugin-card" onclick="addP(this)">🧱<br><b>Limiter</b></div><div class="plugin-card" onclick="addP(this)">🎤❌<br><b>Vocal Remover</b></div><div class="plugin-card" onclick="addP(this)">🎵<br><b>Pitch Shifter</b></div><div class="plugin-card" onclick="addP(this)">👥<br><b>Harmonizer</b></div><div class="plugin-card" onclick="addP(this)">💎<br><b>Exciter</b></div>
+</div>
+<div style="margin-top:10px;background:#222;border:1px solid #00e676;border-radius:10px;padding:10px"><b>SLOT AKTIF - CH 4 VOCAL 1</b><br>SLOT 1: EQ Vocal ● ON | SLOT 2: Compressor ● ON | SLOT 3: Reverb Hall ● ON | SLOT 4: Autotune ● ON</div>
+</div>
+
+<div class="panel" id="panel-vocal"><h3>🎤 VOCAL KE CHANNEL</h3><div class="row"><button class="btn btn-on" onclick="toggleMic(1)">🎤 MIC 1 -> CH 4</button><button class="btn btn-cue" onclick="toggleMic(2)">🎤 MIC 2 -> CH 5</button></div><div id="micSt" style="font-size:12px;margin-top:6px">Mic: MATI. Klik MIC 1!</div></div>
+<div class="panel" id="panel-aux"><h3>🎛️ AUX / BUS FX</h3><label>AUX 1 Reverb -> CH 7: 70%</label><input type="range" min="0" max="100" value="70"><label>AUX 2 Echo -> CH 8: 40%</label><input type="range" min="0" max="100" value="40"><label>AUX 3 Chorus -> CH 9: 30%</label><input type="range" min="0" max="100" value="30"></div>
+
+<div class="panel" id="panel-yt">
+<h3 style="margin-top:0">▶️ YOUTUBE + VB-CABLE - FULL MIXING</h3>
+<div style="background:#1a1a1a;border:1px solid #00e676;border-radius:8px;padding:10px;margin-bottom:10px"><b>CARA 1 - YOUTUBE DI DALAM MIXER (Paling Gampang):</b><br><span style="font-size:12px;opacity:.8">Paste link -> Load -> Play. Volume ikut Fader CH 3!</span></div>
+<input type="text" id="ytUrl" placeholder="Paste link YouTube..."><div class="row"><button class="btn btn-mute" onclick="loadYT()">▶️ Load</button><button class="btn btn-sel" onclick="playYT()">▶️ Play</button><button class="btn btn-off" onclick="pauseYT()">⏸ Pause</button></div>
+<div class="ytbox" style="margin-top:8px"><div id="ytPlayer" style="display:flex;align-items:center;justify-content:center;opacity:.6">🎬 Video YouTube di sini...</div></div>
+<div style="background:#1a1a1a;border:1px solid #ffcc00;border-radius:8px;padding:10px;margin-top:10px"><b>CARA 2 - CHROME TERPISAH + VB-CABLE (Kaya GLMIX PRO):</b><br><span style="font-size:12px;opacity:.8">1. Chrome YouTube Output = CABLE Input<br>2. Pilih CABLE Output di bawah<br>3. Klik TANGKAP!</span></div>
+<select id="micList"><option>Loading device...</option></select>
+<button class="btn btn-pro" onclick="tangkapVB()">🎧 TANGKAP AUDIO CHROME (VB-CABLE)</button>
+<audio id="ytFromVB" controls style="width:100%;margin-top:6px"></audio>
+<div style="font-size:12px;margin-top:6px">Status VB: <span id="vbSt" style="color:#ffcc00">Belum ditangkap</span></div>
+</div>
+
+<div class="panel" id="panel-kara"><div class="karaoke" id="karaokeText">Pilih lagu, lirik di sini... 🎤</div><div class="row" style="margin-top:8px"><button class="btn btn-sel" onclick="setKaraoke('Cinta tak harus memiliki...')">Lirik 1</button><button class="btn btn-cue" onclick="setKaraoke('DARGOMBESMix PRO...')">Lirik 2</button><button class="btn btn-on" onclick="setKaraoke('Ayo nyanyi bareng!')">Lirik 3</button></div><label>DECK 1 (CH 1)</label><input type="file" accept="audio/*,video/*" onchange="loadFile(1,this)"><audio id="a1" controls style="width:100%"></audio><label>DECK 2 (CH 2)</label><input type="file" accept="audio/*,video/*" onchange="loadFile(2,this)"><audio id="a2" controls style="width:100%"></audio><label>MP4 (CH 11)</label><input type="file" accept="video/*" onchange="loadVideo(this)"><video id="vid" controls style="width:100%;border-radius:8px;margin-top:6px"></video></div>
+
+<div class="panel" id="panel-xf"><div style="display:flex;justify-content:space-between;font-weight:800"><span>◀ YOUTUBE (CH 3)</span><span id="xfT">TENGAH 50 / 50</span><span>DECK 1 (CH 1) ▶</span></div><input type="range" id="crossfader" min="0" max="100" value="50" oninput="setCross(this.value)"><div class="row" style="margin-top:8px"><button class="btn btn-sel" onclick="setCrossFade(0)">◀ YouTube Doang</button><button class="btn btn-on" onclick="setCrossFade(50)">Tengah 50/50</button><button class="btn btn-sel" onclick="setCrossFade(100)">Deck 1 Doang ▶</button></div></div>
+<div class="panel" id="panel-pad"><div class="padgrid"><button class="btn btn-sel" onclick="playPad('clap')">👏 Tepuk</button><button class="btn btn-cue" onclick="playPad('laugh')">😂 Ketawa</button><button class="btn btn-mute" onclick="playPad('airhorn')">📯 Airhorn</button><button class="btn btn-on" onclick="playPad('drum')">🥁 Drum Koplo</button><button class="btn btn-sel" onclick="playPad('siren')">🚨 Sirine</button><button class="btn btn-cue" onclick="playPad('wow')">😮 Wow</button><button class="btn btn-on" onclick="playPad('yeah')">🎤 Yeah</button><button class="btn btn-mute" onclick="playPad('boom')">💥 Boom</button><button class="btn btn-off" onclick="stopPad()">⏹ Stop</button></div></div>
+
+<div class="mix">
+<div class="ch" style="--c:#00e676"><div class="ch-name">CH 1 - DECK 1</div><div class="knob"></div><div style="font-size:9px">GAIN • PAN</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" id="fader1" min="0" max="100" value="85" oninput="updateDeckVol()"><div class="db" id="db1">85</div><button class="btn btn-sel">SEL</button><button class="btn btn-on" id="on1" onclick="toggleDeck(1,this)">ON</button></div>
+<div class="ch" style="--c:#00e5ff"><div class="ch-name">CH 2 - DECK 2</div><div class="knob"></div><div style="font-size:9px">GAIN • PAN</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" id="fader2" min="0" max="100" value="75" oninput="updateDeckVol()"><div class="db" id="db2">75</div><button class="btn btn-sel">SEL</button><button class="btn btn-on" id="on2" onclick="toggleDeck(2,this)">ON</button></div>
+<div class="ch" style="--c:#ffcc00"><div class="ch-name">CH 3 - YOUTUBE ▶️</div><div class="knob"></div><div style="font-size:9px">VB-CABLE • YT</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" id="faderYT" min="0" max="100" value="70" oninput="updateYTVol()"><div class="db" id="dbYT">YT 70</div><button class="btn btn-pro" onclick="openFeature('yt',document.querySelectorAll('.fbar button')[3])">▶️ BUKA YT + VB</button><button class="btn btn-on" id="onYT" onclick="toggleYT(this)">ON</button></div>
+<div class="ch" style="--c:#ff0066"><div class="ch-name">CH 4 - VOCAL 1 🎤</div><div class="knob"></div><div style="font-size:9px">EQ • COMP • VERB</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" min="0" max="100" value="80"><div class="db">VOCAL 1</div><button class="btn btn-sel">SEL</button><button class="btn btn-on">ON</button></div>
+<div class="ch" style="--c:#ff0066"><div class="ch-name">CH 5 - VOCAL 2 🎤</div><div class="knob"></div><div style="font-size:9px">EQ • COMP</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" min="0" max="100" value="70"><div class="db">VOCAL 2</div><button class="btn btn-sel">SEL</button><button class="btn btn-on">ON</button></div>
+<div class="ch" style="--c:#ff0066"><div class="ch-name">CH 6 - VOCAL 3 🎤</div><div class="knob"></div><div style="font-size:9px">EQ • GATE</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" min="0" max="100" value="60"><div class="db">VOCAL 3</div><button class="btn btn-sel">SEL</button><button class="btn btn-on">ON</button></div>
+<div class="ch" style="--c:#00e5ff"><div class="ch-name">CH 7 - FX VERB ✨</div><div class="knob"></div><div style="font-size:9px">REVERB • DELAY</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" min="0" max="100" value="75"><div class="db">REVERB</div><button class="btn btn-sel">SEL</button><button class="btn btn-on">ON</button></div>
+<div class="ch" style="--c:#00e5ff"><div class="ch-name">CH 8 - FX ECHO ⏳</div><div class="knob"></div><div style="font-size:9px">ECHO • FB</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" min="0" max="100" value="60"><div class="db">ECHO</div><button class="btn btn-sel">SEL</button><button class="btn btn-on">ON</button></div>
+<div class="ch" style="--c:#7b00ff"><div class="ch-name">CH 9 - CHORUS 🌊</div><div class="knob"></div><div style="font-size:9px">CHORUS • HARM</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" min="0" max="100" value="50"><div class="db">CHORUS</div><button class="btn btn-sel">SEL</button><button class="btn btn-on">ON</button></div>
+<div class="ch" style="--c:#ff6d00"><div class="ch-name">CH 10 - PAD 🥁</div><div class="knob"></div><div style="font-size:9px">EXCITER • LIMIT</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" min="0" max="100" value="80"><div class="db">PAD</div><button class="btn btn-sel">SEL</button><button class="btn btn-on">ON</button></div>
+<div class="ch" style="--c:#00e676"><div class="ch-name">CH 11 - MP4</div><div class="knob"></div><div style="font-size:9px">EQ • LIMIT</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" min="0" max="100" value="65"><div class="db">MP4</div><button class="btn btn-sel">SEL</button><button class="btn btn-on">ON</button></div>
+<div class="ch" style="--c:#00e676"><div class="ch-name">CH 12 - AUX 2</div><div class="knob"></div><div style="font-size:9px">EQ • COMP</div><div class="meter"><i class="g"></i><i class="y"></i><i class="r"></i></div><input type="range" class="vf" min="0" max="100" value="50"><div class="db">AUX 2</div><button class="btn btn-sel">SEL</button><button class="btn btn-on">ON</button></div>
+</div>
+
+<div style="background:#1a1a1a;border:2px solid #333;border-top:0;border-radius:0 0 12px 12px;padding:10px;display:flex;gap:10px;align-items:center"><span style="font-weight:900;font-size:12px;color:#00e676">MASTER<br>ST MAIN</span><input type="range" id="masterFader" min="0" max="100" value="85" oninput="updateMaster()" style="flex:1"><span id="masterTxt">85</span><button class="btn btn-on" id="masterBtn" style="width:70px" onclick="toggleMaster(this)">ON</button></div>
+<div class="footer">DARGOMBESMix PRO - Cawet Audio © 2026 - GLMIX STYLE - LIVE READY</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+function setClock(){try{document.getElementById('clock').innerText=new Date().toLocaleTimeString('id-ID');}catch(e){}}setClock();setInterval(setClock,1000);
+let eqMode='flat';
+function drawEQ(){try{let c=document.getElementById('eqCanvas');let x=c.getContext('2d');x.clearRect(0,0,900,90);x.fillStyle='#001100';x.fillRect(0,0,900,90);for(let i=0;i<45;i++){let h=10+Math.random()*60;if(eqMode=='vocal')h=15+Math.random()*55;if(eqMode=='koplo')h=20+Math.random()*60;let g=x.createLinearGradient(0,90-h,0,90);g.addColorStop(0,'#00e676');g.addColorStop(1,'#ffcc00');x.fillStyle=g;x.fillRect(i*20+2,90-h,16,h);} }catch(e){}}
+drawEQ();setInterval(drawEQ,120);
+function setEQ(m){eqMode=m;drawEQ();}
+function openFeature(id,btn){let p=document.getElementById('panel-'+id);let o=p.classList.contains('show');document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('show');});document.querySelectorAll('.fbar button').forEach(function(b){b.classList.remove('active');});if(!o){p.classList.add('show');if(btn)btn.classList.add('active');}}
+function addP(card){card.style.borderColor='#00e676';card.style.background='#003300';alert('Plugin dipasang!');}
+let micOn=false,micStream=null;
+async function toggleMic(n){let s=document.getElementById('micSt');if(!micOn){try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});micOn=true;s.innerText='Mic '+n+' NYALA!';}catch(e){s.innerText='Mic gagal: '+e.message;}}else{micStream.getTracks().forEach(function(t){t.stop();});micOn=false;s.innerText='Mic MATI!';}}
+let ytPlayer=null,ytId='',ytMuted=false,deckMuted={1:false,2:false},masterMuted=false;let crossVal=50;
+function getYTId(u){let m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:'';}
+function onYouTubeIframeAPIReady(){}
+function loadYT(){let url=document.getElementById('ytUrl').value;ytId=getYTId(url);if(!ytId){alert('Link YouTube nggak ketemu!');return;}document.getElementById('ytPlayer').innerHTML='';ytPlayer=new YT.Player('ytPlayer',{videoId:ytId,playerVars:{playsinline:1},events:{onReady:function(e){applyAllVolumes();e.target.playVideo();}}});}
+function playYT(){if(ytPlayer)ytPlayer.playVideo();}
+function pauseYT(){if(ytPlayer)ytPlayer.pauseVideo();}
+function getFader(id){return parseInt(document.getElementById(id).value)||0;}
+function updateYTVol(){let v=getFader('faderYT');document.getElementById('dbYT').innerText='YT '+v;document.getElementById('ytVolTxt').innerText=v;applyAllVolumes();}
+function toggleYT(btn){ytMuted=!ytMuted;if(ytMuted){btn.innerText='MUTE';btn.className='btn btn-mute';}else{btn.innerText='ON';btn.className='btn btn-on';}applyAllVolumes();}
+function updateDeckVol(){document.getElementById('db1').innerText=getFader('fader1');document.getElementById('db2').innerText=getFader('fader2');applyAllVolumes();}
+function toggleDeck(n,btn){deckMuted[n]=!deckMuted[n];if(deckMuted[n]){btn.innerText='MUTE';btn.className='btn btn-mute';}else{btn.innerText='ON';btn.className='btn btn-on';}applyAllVolumes();}
+function updateMaster(){document.getElementById('masterTxt').innerText=getFader('masterFader');document.getElementById('masterTxt2').innerText=getFader('masterFader');applyAllVolumes();}
+function toggleMaster(btn){masterMuted=!masterMuted;if(masterMuted){btn.innerText='MUTE';btn.className='btn btn-mute';}else{btn.innerText='ON';btn.className='btn btn-on';}applyAllVolumes();}
+function applyAllVolumes(){
+  let master = masterMuted ? 0 : getFader('masterFader')/100;
+  let ytCross = crossVal<=50 ? 1 : (100-crossVal)/50;
+  let d1Cross = crossVal>=50 ? 1 : crossVal/50;
+  let ytVol = ytMuted ? 0 : (getFader('faderYT')/100) * ytCross * master * 100;
+  if(ytPlayer && ytPlayer.setVolume){try{ytPlayer.setVolume(Math.round(ytVol)); if(ytVol==0) ytPlayer.mute(); else ytPlayer.unMute();}catch(e){}}
+  if(window.vbAudio){ window.vbAudio.volume = ytMuted ? 0 : (getFader('faderYT')/100) * ytCross * master; }
+  let a1=document.getElementById('a1'); if(a1){ a1.volume = deckMuted[1] ? 0 : (getFader('fader1')/100) * d1Cross * master; }
+  let a2=document.getElementById('a2'); if(a2){ a2.volume = deckMuted[2] ? 0 : (getFader('fader2')/100) * master; }
+}
+function loadFile(n,el){let f=el.files[0];if(!f)return;let u=URL.createObjectURL(f);document.getElementById('a'+n).src=u;document.getElementById('a'+n).play();applyAllVolumes();}
+function setKaraoke(t){document.getElementById('karaokeText').innerText=t;}
+function loadVideo(el){let f=el.files[0];if(!f)return;let v=document.getElementById('vid');v.src=URL.createObjectURL(f);v.muted=true;v.play();}
+function setCross(v){crossVal=parseInt(v);let ytPct = crossVal<=50 ? 100 : Math.round((100-crossVal)/50*100); let d1Pct = crossVal>=50 ? 100 : Math.round(crossVal/50*100); document.getElementById('xfT').innerText='YT '+ytPct+'% / DECK1 '+d1Pct+'%'; applyAllVolumes();}
+function setCrossFade(v){document.getElementById('crossfader').value=v;setCross(v);}
+async function listMic(){try{let devices=await navigator.mediaDevices.enumerateDevices();let sel=document.getElementById('micList');sel.innerHTML='';devices.filter(d=>d.kind=='audioinput').forEach(d=>{let o=document.createElement('option');o.value=d.deviceId;o.text=d.label||'Mic';sel.appendChild(o);if(d.label.toUpperCase().includes('CABLE'))sel.value=d.deviceId;});}catch(e){}}
+async function tangkapVB(){await listMic();let sel=document.getElementById('micList');try{let stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:sel.value},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});let audio=document.getElementById('ytFromVB');audio.srcObject=stream;audio.play();window.vbAudio=audio;document.getElementById('vbSt').innerText='✅ TERSAMBUNG - '+sel.options[sel.selectedIndex].text;document.getElementById('vbSt').style.color='#00e676';applyAllVolumes();alert('BERHASIL! Suara Chrome udah masuk CH 3!');}catch(e){alert('Gagal: '+e.message+' - Klik Allow Mic dulu!');}}
+listMic();
+let AC=null;
+function playPad(t){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator();let g=AC.createGain();o.connect(g);g.connect(AC.destination);let n=AC.currentTime;if(t=='clap'){o.frequency.setValueAtTime(1000,n);o.type='square';g.gain.setValueAtTime(0.2,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.15);}if(t=='drum'){o.frequency.setValueAtTime(120,n);o.frequency.exponentialRampToValueAtTime(40,n+0.2);o.type='sine';g.gain.setValueAtTime(0.5,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.3);}if(t=='boom'){o.frequency.setValueAtTime(80,n);o.type='sine';g.gain.setValueAtTime(0.6,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.5);}if(t=='airhorn'){o.frequency.setValueAtTime(440,n);o.type='sawtooth';g.gain.setValueAtTime(0.25,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.6);}if(t=='laugh'){o.frequency.setValueAtTime(600,n);o.type='sawtooth';g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.4);}if(t=='siren'){o.frequency.setValueAtTime(400,n);o.frequency.linearRampToValueAtTime(900,n+0.5);o.type='sine';g.gain.setValueAtTime(0.2,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.6);}if(t=='wow'){o.frequency.setValueAtTime(300,n);o.frequency.linearRampToValueAtTime(800,n+0.3);o.type='triangle';g.gain.setValueAtTime(0.25,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.4);}if(t=='yeah'){o.frequency.setValueAtTime(500,n);o.type='square';g.gain.setValueAtTime(0.15,n);g.gain.exponentialRampToValueAtTime(0.01,n+0.25);}o.start(n);o.stop(n+0.7);}catch(e){}}
+function stopPad(){if(AC)AC.close();AC=null;}
+</script>
+</body>
+</html>
